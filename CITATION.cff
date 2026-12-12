@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Kernel-Level Behavioral Microstructure and Neuro-Symbolic Topological Data Analysis for Real-Time Runtime Integrity"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Skvortsov
+    given-names: Arkadii O.
+    affiliation: Independent Systems Security Researcher
+repository-code: "https://github.com/ArkadySkv/kernel-behavioral-toxicity"
+version: "1.2"
+date-released: 2026-12-12
+license: MIT

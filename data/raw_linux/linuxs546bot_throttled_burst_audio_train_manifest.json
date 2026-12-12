@@ -1,0 +1,27 @@
+{
+  "collector_version": "2.2.0-5probes-clean",
+  "git_commit": "1c277f6",
+  "recorded_utc": "2026-12-12T06:02:22.360770+00:00",
+  "os_platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "kernel_release": "7.0.0-44-generic",
+  "session_id": 546,
+  "mode": "bot_throttled_burst",
+  "workload": "audio_train",
+  "workload_semantic": "nlp_build_stress",
+  "duration_sec": 15,
+  "target_binary": "/usr/bin/python3",
+  "artifacts": {
+    "actions_file": "linuxs546bot_throttled_burst_audio_train_actions.parquet",
+    "actions_sha256": "2ed27cf5b58cfedeb4af5ee362170e2a1e8fed05f128779816a9f02a7cefaa13",
+    "kernel_file": "linuxs546bot_throttled_burst_audio_train_kernel.parquet",
+    "kernel_sha256": "c8bd1a610e1c4605c3dd86db21ae730734e4fa6931e96688ebd1ee9e792e3e0d"
+  },
+  "gate_diagnostics": {
+    "kernel_event_count": 6164,
+    "action_event_count": 30,
+    "kernel_density_hz": 410.933,
+    "lost_events": 0,
+    "mean_hw_irq": 0.0,
+    "total_mem_read_bytes": 0.0
+  }
+}
