@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Rust
+rust/target/
+**/*.rs.bk
+
+LESSONS.md
+CHANGELOG.md
+scripts/collect_linux_sessions.sh
+docs/ATTACKS.md
+docs/*.md
+
+# Патчи и бэкапы
+apply_*.py
+apply_*.sh
+diagnose_090.py
+*.bak
+*.bak_v1.1
+*.bak_v1.2
+*.bak_v2_maha
+*.pre_*.bak
+*.v*.bak
+
+# Данные (только манифесты — в репозиторий)
+data/archive_dirty/
+data/archive_legacy/
+data/archive_v20/
+data/raw_v1_baseline/
+data/raw/
+data/processed/
+data/tmp/
+data/raw_linux/*.parquet    # комментарий: если хотите включить сырые паркеты, уберите
+data/raw_win/*.parquet
+!data/raw_linux/*_manifest.json
+!data/raw_win/*_manifest.json
+
+# Логи (только ключевые)
+bench_*.log
+benchmark_v*.log
+!docs/bench_calib.log
+!docs/bench_calib_linux.log
+!docs/bench_calib_win.log
+
+# LaTeX
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+paper/*.fls
+paper/*.fdb_latexmk
+paper/main.tex.bak*
+paper/main_old.tex
+
+# Архивы
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Сам себя
+tree.txt
+*.bak*
+rollback_*.py
+data/raw_linux_backup/
+data/raw/

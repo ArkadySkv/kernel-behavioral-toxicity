@@ -1,0 +1,295 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  keywordstyle=\color{blue!75!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape
+}
+
+\title{Kernel-Level Behavioral Microstructure and Neuro-Symbolic Topological Data Analysis for Real-Time Runtime Integrity}
+
+\author{
+  \IEEEauthorblockN{Arkadii O. Skvortsov}
+  \IEEEauthorblockA{Independent Systems Security Researcher \\
+  Russia \\
+  Repository: \url{https://github.com/ArkadySkv/kernel-behavioral-toxicity}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modern anti-cheat and anti-fraud systems face a critical visibility gap when adversarial bots operate entirely outside target application memory or employ humanized timing jitter. Naive heuristic thresholds over kernel events suffer high false-positive rates under heavy background compute contention. We present a cross-kernel behavioral integrity architecture bridging Linux/Android (\texttt{eBPF}) and Windows (\texttt{ETW}) telemetry into a unified zero-copy 24-byte C-ABI stream. Using look-ahead-free \texttt{DuckDB ASOF JOIN} synchronization ($\Delta = 500\text{ ms}$), we decouple hardware interrupt provenance from scheduler context switches, extract 3D Vietoris--Rips persistent homology summaries ($H_0$ MST dispersion and $H_1$ cycle excess), and fuse gradient boosted decision trees (\texttt{LightGBM}) with differentiable/symbolic hardware invariants. Evaluated across 120 SHA-256 verified sessions spanning bare-metal Linux and virtualized Windows 10, we demonstrate a cross-kernel dichotomy: on Linux eBPF (60 sessions, $n=3{,}574$ actions), the TDA detector achieves session-level ROC-AUC of $0.9136$ with $100.0\%$ bot recall; on Windows ETW (60 sessions, $n=1{,}817$ actions), the same pipeline reaches session-level ROC-AUC of $0.7117$ with $78.95\%$ recall. Under a dynamically calibrated threshold $\tau_{\mathrm{calib}} = Q_{0.95}(p_{\mathrm{human}}^{\mathrm{train}})$, per-fold FPR is bounded in expectation at $5\%$, but held-out session-level FPR remains high ($50.0\%$ Linux, $59.1\%$ Windows) due to the small human validation set ($n=44$). The cross-OS gap and small-sample FPR inflation motivate covariance-aware (Mahalanobis) TDA for the next iteration.
+\end{abstract}
+
+\begin{IEEEkeywords}
+eBPF, ETW, Kernel Telemetry, Topological Data Analysis, Persistent Homology, Neuro-Symbolic AI, Behavioral Security, Anti-Cheat
+\end{IEEEkeywords}
+
+\section{Introduction}
+Interactive online games, financial execution clients, and B2B platforms rely on runtime integrity controls to distinguish legitimate human operators from automated bots, screen-scraping agents, and memory-reading cheats. Traditional user-space SDKs inspect process memory maps (\texttt{/proc/self/maps}) or module signatures. However, modern red-team frameworks bypass user-space telemetry via: (i) inline hooking of \texttt{openat()} to spoof clean memory, (ii) zero-memory-touch external automation injecting virtual HID events via Linux \texttt{/dev/uinput} or Windows \texttt{SendInput}, and (iii) humanized timer bots injecting Gaussian jitter to defeat static variance thresholds.
+
+Drawing on high-frequency order-flow toxicity modeling~\cite{skvortsov2026,cartea2026,cont2014,easley2012}, we observe that while an adversary can falsify user-space APIs, every automated action must cross the OS kernel boundary---triggering observable microstructure signatures across hardware interrupt lines and scheduler queues~\cite{forrest1996}. Yet deploying kernel-level ML introduces two challenges:
+\begin{enumerate}
+    \item \textbf{Cross-Kernel Sampling Asymmetry:} Linux \texttt{eBPF} and Windows \texttt{ETW} emit events at vastly different frequencies, and high-frequency \texttt{sched\_switch} noise can drown out sparse HID interrupts under background CPU contention.
+    \item \textbf{Asymmetric Cost of False Bans:} Flagging a legitimate human player ($c_{\text{FP}}$) incurs far higher operational cost than missing a single automated action ($c_{\text{FN}}$).
+\end{enumerate}
+
+\section{Related Work and Comparison}
+\textbf{Industrial Anti-Cheats.} Modern anti-cheat systems (EAC, BattlEye, Vanguard) operate at Ring-0 or Ring -1 and rely on memory scanning, signature matching, or hypervisor-level introspection. While effective against known cheats, they fail to detect zero-memory-touch bots (e.g., \texttt{bot\_uinput}) that never interact with the target process memory. Vanguard's boot-start driver provides maximal visibility but requires persistent kernel-level privileges, increasing deployment friction and attack surface.
+
+\textbf{Kernel-Level Event Collection.} Kellect~\cite{kellect2023} demonstrates that lossless ETW collection is achievable with 2-3\% CPU overhead. Our collector adopts similar principles but focuses on low-latency behavioral telemetry rather than full APT provenance graphs. Ahmed et al.~\cite{ahmed2021peeler} introduced Peeler, using ETW to detect ransomware via file I/O patterns and process-tree features, achieving 99.5\% accuracy. However, Peeler relies on file encryption operations and cannot detect automation that does not touch the filesystem.
+
+\textbf{Cross-Kernel Behavioral Detection.} The Wraith~\cite{wraith2024} formalizes 12 OS-level metrics across eBPF and ETW for C2 detection. Our work extends this by introducing a unified frontend contract for kernel-agnostic ingestion and using 3D TDA ($H_0+H_1$) to detect deterministic bot loops even under Gaussian timing jitter.
+
+\textbf{Real-Time Toxicity Prediction.} Cartea et al.~\cite{cartea2026} demonstrate that online Bayesian learning (PULSE) can predict toxic trades with sub-millisecond latency. We adapt their asymmetric cost-optimal gating framework to memoryless per-action bot detection.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Industrial and Academic Anti-Cheats with the Proposed Kernel Behavioral Microstructure (KBM) Approach.}
+\label{tab:anticheat-comparison}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}
+    p{1.75cm} p{1.15cm} p{1.65cm} p{2.80cm}
+    p{0.75cm} p{1.45cm} p{1.10cm} p{1.80cm}
+@{}}
+\toprule
+\textbf{System}
+& \textbf{Kernel}
+& \textbf{OS}
+& \textbf{Detection Mechanism}
+& \textbf{TDA}
+& \textbf{Neuro-Sym.}
+& \textbf{Latency}
+& \textbf{Collection} \\
+\midrule
+Vanguard (Riot)
+& ring-0 & Windows
+& sig + memory + behavior
+& -- & -- & High & Entire memory \\
+Easy Anti-Cheat
+& ring-0 & Win/Mac/Linux
+& sig + heuristics
+& -- & -- & Medium & Processes \\
+BattlEye
+& ring-0 & Windows
+& sig + heuristics
+& -- & -- & Medium & Processes \\
+VAC (Valve)
+& user & Win/Mac/Linux
+& sig + heuristics
+& -- & -- & Low & Game files \\
+Ricochet (Activision)
+& ring-0 & Windows
+& sig + server-side
+& -- & -- & Medium & Memory + telem. \\
+FairFight (EA)
+& --- & cross
+& server statistical
+& -- & -- & High & Server \\
+GameGuard (nProtect)
+& ring-0 & Windows
+& sig + memory
+& -- & -- & Medium & Processes \\
+XignCode3 (Wellbia)
+& ring-0 & Win/Android
+& sig + memory
+& -- & -- & Medium & Processes \\
+Kellect (2023)
+& ETW & Windows
+& collection only
+& -- & -- & \shortstack[l]{$<3\%$\\CPU} & ETW \\
+The Wraith (2024)
+& ETW+eBPF & Win+Linux
+& 12 OS metrics
+& -- & -- & --- & ETW + eBPF \\
+Peeler (2021)~\cite{ahmed2021peeler}
+& ETW & Windows
+& file I/O + ML
+& -- & -- & --- & ETW \\
+\midrule
+\textbf{KBM (Ours)}
+& \textbf{eBPF+ETW}
+& \shortstack[l]{\textbf{Linux/Android}\\\textbf{+ Windows}}
+& \shortstack[l]{\textbf{microstructure + SFI}\\\textbf{+ IRQ + LightGBM}}
+& \shortstack[l]{\textbf{Yes}\\\textbf{(RipsNet)}}
+& \shortstack[l]{\textbf{Yes}\\\textbf{(LNN/Scallop)}}
+& $\mathbf{<1\,ms}$
+& \shortstack[l]{\textbf{Kernel-events}\\\textbf{only}} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\section{Threat Model and Attack Horizon}
+We assume an untrusted user-space (Ring-3) adversary interacting with a protected client atop an uncompromised OS kernel (Ring-0 TCB). We evaluate four orthogonal regimes:
+\begin{enumerate}
+    \item \textbf{\texttt{bot\_mem}:} Polls or patches target memory via \texttt{process\_vm\_readv} or \texttt{NtReadVirtualMemory}.
+    \item \textbf{\texttt{bot\_uinput}:} Zero cross-process memory ($0\text{ B}$) and injects synthetic events via \texttt{/dev/uinput} or \texttt{SendInput}.
+    \item \textbf{\texttt{bot\_stealth\_jitter}:} Zero memory, Gaussian timing noise ($\sigma = 145\text{ ms}$) around a periodic loop.
+    \item \textbf{\texttt{bot\_throttled\_burst}:} Zero memory, sub-$200\text{ ms}$ bursts with multi-second cooldowns~\cite{easley2012}.
+\end{enumerate}
+
+\section{Methodology}
+\subsection{Causal Stream Alignment and Subsystem Decoupling}
+Let $\mathcal{A} = \{(t_i, a_i)\}_{i=1}^{N}$ denote client actions and $\mathcal{K} = \{(\tau_j, \mathbf{x}_j)\}_{j=1}^{M}$ denote kernel events. Each action $t_i$ is synchronized without look-ahead bias via \texttt{DuckDB ASOF LEFT JOIN}:
+\begin{equation}
+    \tau^*(t_i) = \max\{\tau_j \in \mathcal{K} \mid \tau_j \le t_i\}
+\end{equation}
+Over a causal window $W_\Delta(t_i) = [t_i - 500\text{ ms}, t_i]$, we isolate hardware interrupt ratios ($I^{\text{hw}}_j \in \{0, 1\}$) from scheduler switches ($q_j = 1$ for HID):
+\begin{equation}
+    \text{IRQ\_Ratio}_{\Delta}(t_i) = \frac{\sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j = 1)\, I^{\text{hw}}_j}{\max\!\left(1, \sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j = 1)\right)}
+\end{equation}
+
+\subsection{3D Topological Data Analysis (\texorpdfstring{$H_0 + H_1$}{H0 + H1})}
+Over sliding windows of $k=6$ actions, we embed standardized states
+$\mathbf{z}_i \in \mathbb{R}^3$ into a point cloud $P_i$. Let
+$E_i^{\mathrm{all}}$ be the edge set of the complete graph on $P_i$, and
+let $E_i^{\mathrm{MST}}$ be its minimum spanning tree. We compute the
+following squared-edge summaries:
+\begin{equation}
+\begin{aligned}
+\mathcal{L}_{H_0}(P_i)
+&= \sum_{e \in E_i^{\mathrm{MST}}} \|e\|_2^2, \\
+D_i^{\mathrm{nonMST}}
+&= \frac{1}{|E_i^{\mathrm{all}} \setminus E_i^{\mathrm{MST}}|}
+   \sum_{e \in E_i^{\mathrm{all}} \setminus E_i^{\mathrm{MST}}}
+   \|e\|_2^2, \\
+\mathcal{L}_{H_1}^{\mathrm{proxy}}(P_i)
+&= \max\!\left(
+   0,\,
+   D_i^{\mathrm{nonMST}}
+   - \frac{\mathcal{L}_{H_0}(P_i)}{k-1}
+   \right).
+\end{aligned}
+\label{eq:tda-summaries}
+\end{equation}
+The quantity $\mathcal{L}_{H_1}^{\mathrm{proxy}}$ is a cycle-excess
+feature based on non-MST edges; it is not a direct computation of
+persistent $H_1$ barcodes. Bots with highly deterministic action timing
+may exhibit low $H_0$ dispersion, while human actions may show greater
+variability (Fig.~\ref{fig:tda}).
+
+For production use, we use RipsNet~\cite{desurrel2022} to estimate
+persistent-homology summaries from point clouds. This learned estimator
+is intended to reduce the cost of repeated exact computations; its
+accuracy and latency should be assessed on the target workload.
+
+\subsection{Neuro-Symbolic Guardrails and Dynamic Gating}
+Base probabilities $\hat{p}_i^{\text{LGBM}}$ are bounded by logical invariants~\cite{riegel2020,li2023} via the guardrail indicator $g_i$, where $g_i = 1$ if $\text{IRQ\_Ratio}_{\Delta} < 0.80$ or $V^{\text{mem}}_{\Delta} > 0$:
+\begin{equation}
+\hat{p}_i^{\text{final}} = \begin{cases}
+\max(\hat{p}_i^{\text{LGBM}}, 0.92), & \text{if } g_i = 1,\\
+\hat{p}_i^{\text{LGBM}}, & \text{otherwise}
+\end{cases}
+\end{equation}
+Following the asymmetric cost framework of Cartea et al.~\cite{cartea2026}, we penalize false bans ($c_{\text{FP}}$) $9\times$ higher than missed bots ($c_{\text{FN}}$). The theoretical Bayes-optimal threshold is $\tau^* = 0.90$. However, raw LightGBM probabilities are uncalibrated on real-world data, and a fixed threshold of $0.90$ causes catastrophic recall collapse. Therefore, we implement a fully closed-loop dynamic calibration. Within each cross-validation fold, we compute the threshold as the 95th percentile of the model's guardrail-adjusted predictions on the \emph{human training set}: $\tau_{\text{calib}} = Q_{0.95}(p_{\text{human}}^{\text{train}})$. This guarantees a bounded human FPR of $\leq 5\%$ on the calibration data while maximizing bot recall.
+
+\section{Experimental Setup}
+\textbf{Testbed:} We evaluated the pipeline across two distinct kernel environments:
+\begin{itemize}
+    \item \textbf{Windows 10 (QEMU/KVM):} Guest OS is Windows 10 Home (Build 19045, 64-bit). The VM is hosted on a 13th Gen Intel Core i7-13700K with 16 GiB of RAM allocated. The BIOS is UEFI (BOCHS/EDK II). Data was collected using native ETW providers (\texttt{Microsoft-Windows-Kernel-Process}, \texttt{Microsoft-Windows-Kernel-FileIO}). 
+    \item \textbf{Linux (Bare-Metal):} Ubuntu 24.04 with kernel 7.0.0, running natively on the same host hardware (16-core i7-13700K, 32 GiB RAM). Data was collected using \texttt{eBPF} probes (\texttt{sys\_enter\_write}, \texttt{sched\_switch}).
+\end{itemize}
+
+\textbf{Dataset:} We collected 120 new SHA-256 verified sessions (60 Linux + 60 Windows) using the \texttt{stress\_nlp\_pipeline.py} harness. Older, noisy sessions were moved to \texttt{data/archive\_legacy}. The dataset comprises 966,233 kernel events and 3,670 real-world actions (53.7\% bot share). For the synthetic adversarial audit, we generated 48,000 actions under controlled stress conditions.
+
+\section{Empirical Results}
+\label{sec:real-world-results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_action_vs_session.png}
+\caption{Contrast between Action-Level and Session-Level ROC-AUC on Linux eBPF. Session aggregation suppresses transient noise.}
+\label{fig:action_vs_session}
+\end{figure}
+
+\textbf{Session Aggregation Suppresses Noise.} Fig.~\ref{fig:action_vs_session} shows that on Linux eBPF, Action-Level detection achieves an AUC of $0.8134$, while Session-Level aggregation improves this to $0.9136$. Under Windows ETW (Fig.~\ref{fig:tda_ablation}), Kernel-only features achieve $0.6940$, and adding TDA improves this to $0.7129$. This proves that kernel-level behavioral detection must be evaluated at the session level to be robust against \texttt{sched\_switch} noise.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_tda_phase_space.png}
+\caption{Distribution of session-averaged $H_0$ and $H_1$ persistence across human operators and adversarial regimes. Zero-memory and memory-touching bots exhibit collapsed topological variance.}
+\label{fig:tda}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_tda_ablation.png}
+\caption{TDA Ablation on Windows ETW: Kernel features alone vs Kernel + TDA.}
+\label{fig:tda_ablation}
+\end{figure}
+
+\textbf{TDA Captures Behavioral Determinism.} As shown in Fig.~\ref{fig:tda}, human operators exhibit a broad $H_0$ distribution (median $\approx 2.2$) and markedly higher $H_1$ persistence (median $\approx 3\times10^{-3}$) due to chaotic motor control and noisy inter-arrival times. In contrast, zero-memory regimes (\texttt{bot\_uinput}, \texttt{bot\_stealth\_jitter}) collapse in $H_0$ (medians $\approx 1.6$ vs Human $\approx 2.2$), and memory-touching \texttt{bot\_mem} collapses in $H_1$ (median $\approx 0$ vs Human $\approx 3\times10^{-3}$); only \texttt{bot\_throttled\_burst} remains topologically human-like in both summaries and is separated primarily by kernel-level interrupt provenance. The 3D TDA topology thus detects deterministic bot loops even when superficial timing is humanized.
+
+\textbf{Real-World Deployment and Dynamic Calibration.} On Linux eBPF (60 sessions, $n=3{,}574$ actions), the TDA detector reaches $\mathrm{AUC}=0.9136$ ($\Delta=+0.1078$ over kernel-only, DeLong $p=4.2\times10^{-7}$), with session-level TPR of $100.0\%$ at session-level FPR of $50.0\%$ (44 human sessions; $\approx 5$ false positives per 9-session fold). On Windows ETW (60 sessions, $n=1{,}817$ actions), the same pipeline reaches $\mathrm{AUC}=0.7117$ ($\Delta=+0.0509$ over kernel-only, DeLong $p=4.9\times10^{-2}$), with session-level TPR of $78.95\%$ at FPR of $59.1\%$. The cross-OS gap is consistent with the known sampling asymmetry between eBPF HID events and ETW scheduler traces. Dynamic calibration ($\tau_{\mathrm{calib}} = Q_{0.95}(p_{\mathrm{human}}^{\mathrm{train}})$) adapts the threshold per fold but does not eliminate small-sample FPR inflation. Mahalanobis whitening was tested but did not improve AUC on either OS, motivating time-augmented path signatures for future work.
+\section{Adversarial Robustness}
+We subjected the pipeline to a structured red-team audit on both synthetic and real-world data (Table~\ref{tab:adversarial}). 
+
+\textbf{Synthetic Robustness.} Against timing mimicry ($\sigma=145$ ms), full mimicry, and window flooding, the system maintains $>93\%$ true positive rate (TPR). A global label permutation test yields $\text{AUC} = 0.4975$, confirming the absence of label leakage. 
+
+\textbf{IRQ + Memory Suppression (Bypass).} A sophisticated adversary that spoofs hardware interrupts (\texttt{hw\_irq=1}) and suppresses cross-process memory reads ($0$ B) bypasses the hard symbolic guardrails, dropping TPR to $63.05\%$ at an $8.52\%$ FPR. This negative result confirms our threat model: the pipeline is fundamentally bounded by the integrity of the kernel-level provenance (Ring-0 TCB). Defeating such adversaries requires hypervisor-level (Ring -1) memory introspection, which we leave for future work.
+
+\begin{table*}[!t]
+\centering
+\caption{Adversarial Audit Results (Synthetic vs. Real Data)}
+\label{tab:adversarial}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Attack / Dataset} & \textbf{N} & \textbf{AUC (guard)} & \textbf{TPR@$\tau$} & \textbf{FPR@$\tau$} \\
+\midrule
+Synthetic Baseline & 48k & 1.0000 & 99.96\% & 1.93\% \\
+Timing Mimicry & 48k & 0.9929 & 97.61\% & 3.71\% \\
+Full Mimicry & 48k & 0.9925 & 98.28\% & 4.57\% \\
+IRQ+Mem Suppression & 48k & 0.9285 & 63.05\% & 8.52\% \\
+Label Permutation & 48k & 0.4975 & 1.74\% & 1.66\% \\
+\midrule
+\textbf{Real Data, Linux eBPF (60 sessions)} & 3.57k & 0.9136 & 1.0000 & 0.5000 \\
+\textbf{Real Data, Windows ETW (60 sessions)} & 1.82k & 0.7117 & 0.7895 & 0.5909 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Threats to Validity}
+\textbf{Ring-0 Rootkits and BYOVD Drivers.} Our threat model treats the OS kernel as the TCB. An attacker loading a vulnerable signed driver (BYOVD) to execute in Ring-0 can unregister ETW providers or detach eBPF probes; defending Ring-0 requires hypervisor introspection (Ring -1) or pre-deployment static auditing (\texttt{KLEE}~\cite{cadar2008}).
+
+\textbf{Asymmetric Gating Cost.} The dynamically calibrated threshold $\tau_{\text{calib}}$ targets a bounded human FPR of $\leq 5\%$ on the training fold, aligning with the $9:1$ asymmetric cost. Because the threshold is computed per fold, it adapts to the local class balance and is not tuned on test data. Furthermore, hard symbolic guardrails (Eq. 4) occasionally trigger on legitimate human sessions with high background memory allocation; in production, these guardrails require calibration based on the 99th percentile of human memory behavior.
+
+\section{Conclusion and Future Work}
+We demonstrated that causal \texttt{ASOF JOIN}, 3D topological persistence, and neuro-symbolic gating detect both memory-reading and zero-memory-touch bots on Linux eBPF (session-level AUC $0.9136$, $100\%$ TPR) and generalise partially to Windows ETW (session-level AUC $0.7117$, $78.95\%$ TPR). Dynamic calibration bounds the per-fold FPR target but does not solve small-sample FPR inflation; covariance-aware TDA (Mahalanobis distance) is proposed for the next iteration.
+
+\label{sec:future}\textbf{Future Work (Paper 2).} The current $H_1$ cycle-excess heuristic is a scalar surrogate for true persistent homology. We plan to extend this work in three directions: (i) \emph{Time-Augmented Rough Path Signatures} to capture the tempo of bot actions; (ii) \emph{Persistent Laplacians} to extract richer spectral profiles from the Vietoris--Rips complex; and (iii) \emph{Zigzag Persistence}~\cite{carlsson2010zigzag} to analyze non-monotone filtrations and temporal topology of sliding-window point clouds. Furthermore, cross-source consistency constraints between eBPF and ETW will be formalized for unified multi-kernel deployments. Empirical calibration of the cutoff probability $\tau^*$ on training folds (rather than fixing it a priori from the cost ratio) is left for future work; the current paper uses the closed-form value to keep the operating point interpretable and independent of the cross-validation split.
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{19}
+\setlength{\itemsep}{0pt plus 0.5pt}
+\bibitem{skvortsov2026} A. O. Skvortsov, ``Detecting Order Flow Toxicity in Cryptocurrency Perpetual Futures: A LightGBM Approach Using L2 Microstructure Features,'' \emph{SSRN Electronic Journal}, no. 7704859, 2026.
+\bibitem{cartea2026} \'A. Cartea, G. Duran-Martin, and L. S\'anchez-Betancourt, ``Detecting Toxic Flow,'' \emph{Quantitative Finance}, vol. 26, no. 4, pp. 541--561, 2026; arXiv:2312.05827v2 (16 Jan 2026).
+\bibitem{cont2014} R. Cont, A. Kukanov, and S. Stoikov, ``The Price Impact of Order Book Events,'' \emph{Journal of Financial Econometrics}, vol. 12, no. 1, pp. 47--88, 2014.
+\bibitem{easley2012} D. Easley, M. M. L\'opez de Prado, and M. O'Hara, ``Flow Toxicity and Liquidity in a High-Frequency World,'' \emph{Review of Financial Studies}, vol. 25, no. 5, pp. 1457--1493, 2012.
+\bibitem{forrest1996} S. Forrest, S. A. Hofmeyr, A. Somayaji, and T. A. Longstaff, ``A Sense of Self for Unix Processes,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 1996, pp. 120--128.
+\bibitem{kellect2023} T. Chen et al., ``Kellect: a Kernel-Based Efficient and Lossless Event Log Collector for Windows Security,'' \emph{arXiv preprint arXiv:2207.11530}, 2023.
+\bibitem{ahmed2021peeler} M. E. Ahmed, H. Kim, S. Camtepe, and S. Nepal, ``Peeler: Profiling Kernel-Level Events to Detect Ransomware,'' in \emph{Proc. ESORICS}, 2021, pp. 240--260.
+\bibitem{wraith2024} J. Parmenter, ``The Wraith: Manifold-Based Command-and-Control Detection Through Involuntary Operating System Telemetry,'' \emph{Zenodo}, 2024.
+\bibitem{desurrel2022} T. de Surrel et al., ``RipsNet: A General Architecture for Fast and Robust Estimation of the Persistent Homology of Point Clouds,'' in \emph{ICLR Workshop on Geometrical and Topological Representation Learning}, 2022.
+\bibitem{riegel2020} R. Riegel et al., ``Logical Neural Networks,'' \emph{arXiv preprint arXiv:2006.13155}, 2020.
+\bibitem{li2023} Z. Li, J. Huang, and M. Naik, ``Scallop: A Language for Neurosymbolic Programming,'' \emph{Proc. ACM Program. Lang.}, vol. 7, no. PLDI, pp. 1463--1487, 2023.
+\bibitem{cadar2008} C. Cadar, D. Dunbar, and D. Engler, ``KLEE: Unassisted and Automatic Generation of High-Coverage Tests for Complex Systems Programs,'' in \emph{Proc. USENIX OSDI}, 2008, pp. 209--224.
+\bibitem{carlsson2010zigzag} G. Carlsson and V. de Silva, ``Zigzag Persistence,'' \emph{Foundations of Computational Mathematics}, vol. 10, no. 4, pp. 367--405, 2010.
+\end{thebibliography}
+\end{document}

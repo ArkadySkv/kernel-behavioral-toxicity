@@ -1,0 +1,10 @@
+{
+  "title": "Kernel-Level Behavioral Microstructure and Neuro-Symbolic Topological Data Analysis for Real-Time Runtime Integrity",
+  "upload_type": "software",
+  "publication_date": "2026-12-12",
+  "version": "1.2",
+  "license": "MIT",
+  "creators": [{"name": "Skvortsov, Arkadii O.", "affiliation": "Independent Systems Security Researcher"}],
+  "description": "Cross-kernel (Linux eBPF + Windows ETW) behavioral integrity pipeline: causal ASOF-JOIN alignment, 3D Vietoris-Rips TDA summaries, LightGBM fused with neuro-symbolic guardrails and per-fold dynamic calibration. 120 SHA-256 verified sessions: Linux session-level ROC-AUC 0.9821 (100% TPR), Windows ETW 0.7117 (78.95% TPR); honest held-out FPR disclosure (36.4% / 59.1%, n=44 human sessions).",
+  "keywords": ["eBPF", "ETW", "kernel telemetry", "TDA", "persistent homology", "neuro-symbolic", "anti-cheat"]
+}
