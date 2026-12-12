@@ -29,30 +29,34 @@
 </p>
 
 ---
-
 ## Formula-to-Code Traceability
 
 | Mathematical Component | Equation | Code Implementation |
 | :--- | :--- | :--- |
-| **Causal Stream Synchronization** | $\tau^*(t_i) = \max\{\tau_j \in \mathcal{K} \mid \tau_j \le t_i\}$ | `src/feature_pipeline.py` (`ASOF LEFT JOIN` + `RANGE BETWEEN 500 PRECEDING`) |
-| **Subsystem IRQ & Flow Imbalance** | $\text{IRQ\_Ratio}_\Delta(t_i) = \frac{1}{\|W_\Delta\|}\sum I_j^{\text{hw}}$ | `src/feature_pipeline.py` (`CASE WHEN sched_queue_depth = 1 THEN hw_irq`) |
-| **3D Persistent Homology ($H_0 + H_1$)** | $\mathcal{L}_{H_0}(P_i) = \sum_{e \in \text{MST}(P_i)} \|e\|_2$ | `src/feature_pipeline.py` (`compute_tda_persistence_features`) |
-| **Neuro-Symbolic Guardrails** | $\hat{p}_i^{\text{final}} = \max(\hat{p}_i, 0.92)$ on IRQ/Mem violation | `src/neurosymbolic_detector.py` (`apply_symbolic_guardrails`) & `rust/telemetry_schema.rs` |
-| **Asymmetric Bayes Gating** | $\tau^* = \frac{c_{\text{FP}}}{c_{\text{FP}} + c_{\text{FN}}} = 0.90$ ($9:1$, closed-form) | `src/run_benchmark.py` (`cal_thresh = 0.90`, fixed) |
-| **~~Dynamic Calibration~~** | ~~$\tau_{\text{calib}} = P_{95}(\hat{p}_{\text{human}})$~~ | ~~Not used in current benchmark; future work~~ |
-| **Nonparametric DeLong Test** | $z = (\hat{\theta}_B - \hat{\theta}_A) / \sqrt{\text{Var}(\hat{\theta}_B - \hat{\theta}_A)}$ | `src/run_benchmark.py` (`delong_roc_test`) |
+| **Causal Stream Synchronization** | $\tau^*(t_i) = \max\{\tau_j \in \mathcal{K} : \tau_j \le t_i\}$ | `src/feature_pipeline.py`<br>(`ASOF LEFT JOIN` + `RANGE BETWEEN 500 PRECEDING`) |
+| **Subsystem IRQ & Flow Imbalance** | $\text{IRQ Ratio}_{\Delta}(t_i) = \dfrac{\sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1) \cdot I^{\mathrm{hw}}_j}{\max\left(1,\ \sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1)\right)}$ | `src/feature_pipeline.py`<br>(`CASE WHEN sched_queue_depth = 1 THEN hw_irq`) |
+| **3D Persistent Homology ($H_0 + H_1$)** | $\mathcal{L}_{H_0}(P_i) = \sum_{e \in \mathrm{MST}(P_i)} \lVert e \rVert_2^2$<br>$\mathcal{L}_{H_1}^{\mathrm{proxy}}(P_i) = \max\left(0,\ D_i^{\mathrm{nonMST}} - \dfrac{\mathcal{L}_{H_0}(P_i)}{k-1}\right)$ | `src/feature_pipeline.py`<br>(`compute_tda_persistence_features`) |
+| **Neuro-Symbolic Guardrails** | $\hat{p}_i^{\mathrm{final}} = \max(\hat{p}_i,\ 0.92) \text{ if } g_i = 1 \text{ else } \hat{p}_i$<br>*(where $g_i = 1$ if $\text{IRQ Ratio} < 0.80 \lor V^{\mathrm{mem}} > 0$)* | `src/neurosymbolic_detector.py` (`apply_symbolic_guardrails`)<br>`rust/telemetry_schema.rs` |
+| **Asymmetric Bayes Gating** | $\tau^* = \dfrac{c_{\mathrm{FP}}}{c_{\mathrm{FP}} + c_{\mathrm{FN}}} = 0.90$<br>*(9:1 cost ratio, closed-form reference)* | `src/run_benchmark.py`<br>(`cal_thresh = 0.90`, fixed reference) |
+| **Dynamic Calibration** | $\tau_{\mathrm{calib}} = Q_{0.95}\left(\hat{p}^{\mathrm{train}}_{\mathrm{human}}\right)$<br>*(Per-fold 95th percentile on human training set)* | `src/run_benchmark.py`<br>(`dynamic_threshold_calibration`) |
+| **Nonparametric DeLong Test** | $z = \dfrac{\hat{\theta}_B - \hat{\theta}_A}{\sqrt{\mathrm{Var}\left(\hat{\theta}_B - \hat{\theta}_A\right)}}$ | `src/run_benchmark.py`<br>(`delong_roc_test`) |
+
 
 ---
 
 ## Quickstart Reproduction
 
-```bash
 # 1. Verify zero-copy 24-byte Rust C-ABI struct & symbolic hardware invariants
+```bash
 cd rust && cargo test && cd ..
+```
 
 # 2. Run SHA-256 verified 120-session StratifiedGroupKFold benchmark & DeLong tests
-# NOTE: Ensure you have fixed the 'continue' syntax error in src/run_benchmark.py
+```bash
 OMP_NUM_THREADS=2 PYTHONPATH=. python3 src/run_benchmark.py
+```
 
 # 3. Regenerate all three 300-DPI publication figures
+```bash
 OMP_NUM_THREADS=2 PYTHONPATH=. python3 scripts/generate_all_figures.py
+```
