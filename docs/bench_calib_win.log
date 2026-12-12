@@ -1,0 +1,51 @@
+[DATA] Loading SHA-256 verified sessions from data/raw_win...
+[GATE-PASS][L6] Verified SHA-256 integrity across 60 real sessions.
+
+########## POOLED ##########
+
+=== Cross-Session Ablation Results (StratifiedGroupKFold) ===
+                     stage  roc_auc_mean  roc_auc_std  pr_auc_mean  fpr95_mean  fpr95_std
+                1_IRQ_Only      0.500000     0.000000     0.538407    1.000000   0.000000
+   2_Kernel_Microstructure      0.660776     0.061352     0.750186    0.913948   0.036680
+   3_Kernel_Plus_TDA_H0_H1      0.676479     0.054360     0.758441    0.912556   0.055274
+4_Static_Kernel_TDA_Fusion      0.676479     0.054360     0.758441    0.912556   0.055274
+      5_Full_NeuroSymbolic      0.676479     0.054360     0.758441    0.912556   0.055274
+
+[DeLong Test] Kernel -> +TDA (H0+H1):   z = 1.965, p = 4.940e-02
+[DeLong Test] Kernel -> +Guardrails:    z = 1.965, p = 4.940e-02
+
+=== Per-Regime OOF Detection Breakdown (Fixed Bayes-optimal threshold tau* = 0.471, c_FP:c_FN = 9:1) ===
+  bot_mem                (n= 246): True Positive Recall = 1.0000
+  bot_stealth_jitter     (n= 237): True Positive Recall = 0.4810
+  bot_throttled_burst    (n= 232): True Positive Recall = 0.5302
+  bot_uinput             (n= 263): True Positive Recall = 0.4106
+  human                  (n= 839): False Positive Rate = 0.3600
+
+=== Per-OS Cross-Generalization Breakdown (Linux eBPF vs. Windows 10 ETW) ===
+  win10      (n=1817): ROC-AUC = 0.6788, PR-AUC = 0.7615, Bot TPR = 0.6043, Human FPR = 0.3600
+
+########## SESSION-LEVEL AGGREGATION (OOF) ##########
+Traceback (most recent call last):
+  File "/home/arkasha/Documents/kernel-behavioral-toxicity/src/run_benchmark.py", line 421, in <module>
+    main()
+  File "/home/arkasha/Documents/kernel-behavioral-toxicity/src/run_benchmark.py", line 407, in main
+    sess_df = features_df.groupby("session_id").agg(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/groupby/generic.py", line 1432, in aggregate
+    result = op.agg()
+             ^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/apply.py", line 190, in agg
+    return self.agg_dict_like()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/apply.py", line 423, in agg_dict_like
+    return self.agg_or_apply_dict_like(op_name="agg")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/apply.py", line 1608, in agg_or_apply_dict_like
+    result_index, result_data = self.compute_dict_like(
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/apply.py", line 462, in compute_dict_like
+    func = self.normalize_dictlike_arg(op_name, selected_obj, func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/arkasha/Documents/virtenv/lib/python3.12/site-packages/pandas/core/apply.py", line 663, in normalize_dictlike_arg
+    raise KeyError(f"Column(s) {list(cols)} do not exist")
+KeyError: "Column(s) ['oof_taus'] do not exist"
