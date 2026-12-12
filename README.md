@@ -34,13 +34,12 @@
 | Mathematical Component | Equation | Code Implementation |
 | :--- | :--- | :--- |
 | **Causal Stream Synchronization** | $\tau^*(t_i) = \max\{\tau_j \in \mathcal{K} : \tau_j \le t_i\}$ | `src/feature_pipeline.py`<br>(`ASOF LEFT JOIN` + `RANGE BETWEEN 500 PRECEDING`) |
-| **Subsystem IRQ & Flow Imbalance** | $\text{IRQ Ratio}_{\Delta}(t_i) = \dfrac{\sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1) \cdot I^{\mathrm{hw}}_j}{\max\left(1,\ \sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1)\right)}$ | `src/feature_pipeline.py`<br>(`CASE WHEN sched_queue_depth = 1 THEN hw_irq`) |
-| **3D Persistent Homology ($H_0 + H_1$)** | $\mathcal{L}_{H_0}(P_i) = \sum_{e \in \mathrm{MST}(P_i)} \lVert e \rVert_2^2$<br>$\mathcal{L}_{H_1}^{\mathrm{proxy}}(P_i) = \max\left(0,\ D_i^{\mathrm{nonMST}} - \dfrac{\mathcal{L}_{H_0}(P_i)}{k-1}\right)$ | `src/feature_pipeline.py`<br>(`compute_tda_persistence_features`) |
-| **Neuro-Symbolic Guardrails** | $\hat{p}_i^{\mathrm{final}} = \max(\hat{p}_i,\ 0.92) \text{ if } g_i = 1 \text{ else } \hat{p}_i$<br>*(where $g_i = 1$ if $\text{IRQ Ratio} < 0.80 \lor V^{\mathrm{mem}} > 0$)* | `src/neurosymbolic_detector.py` (`apply_symbolic_guardrails`)<br>`rust/telemetry_schema.rs` |
-| **Asymmetric Bayes Gating** | $\tau^* = \dfrac{c_{\mathrm{FP}}}{c_{\mathrm{FP}} + c_{\mathrm{FN}}} = 0.90$<br>*(9:1 cost ratio, closed-form reference)* | `src/run_benchmark.py`<br>(`cal_thresh = 0.90`, fixed reference) |
+| **Subsystem IRQ & Flow Imbalance** | $\text{IRQ Ratio}_{\Delta}(t_i) = \frac{\sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1) \cdot I^{\mathrm{hw}}_j}{\max(1,\ \sum_{j \in W_\Delta(t_i)} \mathbb{I}(q_j=1))}$ | `src/feature_pipeline.py`<br>(`CASE WHEN sched_queue_depth = 1 THEN hw_irq`) |
+| **3D Persistent Homology ($H_0 + H_1$)** | $\mathcal{L}_{H_0}(P_i) = \sum_{e \in \mathrm{MST}(P_i)} \|e\|_2^2$<br>$\mathcal{L}_{H_1}^{\mathrm{proxy}}(P_i) = \max\left(0,\ D_i^{\mathrm{nonMST}} - \frac{\mathcal{L}_{H_0}(P_i)}{k-1}\right)$ | `src/feature_pipeline.py`<br>(`compute_tda_persistence_features`) |
+| **Neuro-Symbolic Guardrails** | $\hat{p}_i^{\mathrm{final}} = \max(\hat{p}_i,\ 0.92)\ \text{if}\ g_i = 1\ \text{else}\ \hat{p}_i$<br>$\text{where } g_i = 1 \iff \text{IRQ Ratio} < 0.80 \vee V^{\mathrm{mem}} > 0$ | `src/neurosymbolic_detector.py` (`apply_symbolic_guardrails`)<br>`rust/telemetry_schema.rs` |
+| **Asymmetric Bayes Gating** | $\tau^* = \frac{c_{\mathrm{FP}}}{c_{\mathrm{FP}} + c_{\mathrm{FN}}} = 0.90$<br>*(9:1 cost ratio, closed-form reference)* | `src/run_benchmark.py`<br>(`cal_thresh = 0.90`, fixed reference) |
 | **Dynamic Calibration** | $\tau_{\mathrm{calib}} = Q_{0.95}\left(\hat{p}^{\mathrm{train}}_{\mathrm{human}}\right)$<br>*(Per-fold 95th percentile on human training set)* | `src/run_benchmark.py`<br>(`dynamic_threshold_calibration`) |
-| **Nonparametric DeLong Test** | $z = \dfrac{\hat{\theta}_B - \hat{\theta}_A}{\sqrt{\mathrm{Var}\left(\hat{\theta}_B - \hat{\theta}_A\right)}}$ | `src/run_benchmark.py`<br>(`delong_roc_test`) |
-
+| **Nonparametric DeLong Test** | $z = \frac{\hat{\theta}_B - \hat{\theta}_A}{\sqrt{\mathrm{Var}(\hat{\theta}_B - \hat{\theta}_A)}}$ | `src/run_benchmark.py`<br>(`delong_roc_test`) |
 
 ---
 
