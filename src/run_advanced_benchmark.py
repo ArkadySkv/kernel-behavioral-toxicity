@@ -24,6 +24,7 @@ from src.advanced_topology import (
     compute_path_signature_features,
     compute_laplacian_features,
 )
+from src.zigzag_persistence import compute_zigzag_features
 
 from src.run_benchmark import load_verified_raw_sessions, delong_roc_test
 
@@ -36,6 +37,11 @@ def _build_windows(X, k=K_WIN):
         return np.zeros((0, k, X.shape[1]))
     return np.stack([X[i:i + k] for i in range(len(X) - k + 1)])
 
+def _build_ts_windows(ts, k=K_WIN):
+    """(n,) -> (n-k+1, k) sliding windows of timestamps."""
+    if len(ts) < k:
+        return np.zeros((0, k))
+    return np.stack([ts[i:i + k] for i in range(len(ts) - k + 1)])
 
 def _pad_left(arr, n):
     """Left-pad with edge value to length n (causal convention, same as v1.2)."""
@@ -104,19 +110,22 @@ def _add_advanced_features(tr_df, te_df, tda_cols, y_tr):
     # --- ZigZag persistence (Carlsson & de Silva CH2-3) — only if gudhi available ---
     try:
         from src.zigzag_persistence import compute_zigzag_features
-        _HAS_ZIGZAG = True
-    except ImportError:
-        _HAS_ZIGZAG = False
-
-    if _HAS_ZIGZAG:
-        if len(tr_windows) > 0:
-            tr_zz = compute_zigzag_features(tr_windows, n_intervals=2)
-            for j in range(tr_zz.shape[1]):
-                tr_new[f"zigzag_{j}"] = _pad_left(tr_zz[:, j], len(X_tr))
-        if len(te_windows) > 0:
-            te_zz = compute_zigzag_features(te_windows, n_intervals=2)
-            for j in range(te_zz.shape[1]):
-                te_new[f"zigzag_{j}"] = _pad_left(te_zz[:, j], len(X_te))
+        ts_tr = tr_df["action_ts_ms"].fillna(0).to_numpy() if "action_ts_ms" in tr_df.columns else np.arange(len(X_tr), dtype=float)
+        ts_te = te_df["action_ts_ms"].fillna(0).to_numpy() if "action_ts_ms" in te_df.columns else np.arange(len(X_te), dtype=float)
+        ts_tr_windows = _build_ts_windows(ts_tr, k=K_WIN)
+        ts_te_windows = _build_ts_windows(ts_te, k=K_WIN)
+        if len(tr_windows) > 0 and len(ts_tr_windows) == len(tr_windows):
+            tr_zz = compute_zigzag_features(tr_windows, ts_tr_windows, n_intervals=2)
+            if tr_zz.shape[1] > 0 and tr_zz.any():
+                for j in range(tr_zz.shape[1]):
+                    tr_new[f"zigzag_{j}"] = _pad_left(tr_zz[:, j], len(X_tr))
+        if len(te_windows) > 0 and len(ts_te_windows) == len(te_windows):
+            te_zz = compute_zigzag_features(te_windows, ts_te_windows, n_intervals=2)
+            if te_zz.shape[1] > 0 and te_zz.any():
+                for j in range(te_zz.shape[1]):
+                    te_new[f"zigzag_{j}"] = _pad_left(te_zz[:, j], len(X_te))
+    except Exception as _e:
+        print(f"[ZIGZAG] skipped: {_e}") 
 
     if tr_new:
         tr_df = pd.concat([tr_df, pd.DataFrame(tr_new, index=tr_df.index)], axis=1)
@@ -155,6 +164,7 @@ def run_advanced_ablation(df, n_splits=3):
         # Build dynamic feature sets
         ps_cols = [c for c in tr_df.columns if c.startswith("psig_")]
         lap_cols = [c for c in tr_df.columns if c.startswith("lap_eig_")]
+        zz_cols = [c for c in tr_df.columns if c.startswith("zigzag_")]
         fr_cols = ["fr_symmetric_kl"]
 
         cur_sets = {
@@ -163,7 +173,10 @@ def run_advanced_ablation(df, n_splits=3):
             "3c_Plus_PathSig": tda_cols + ps_cols,
             "3d_Plus_Laplacian": tda_cols + lap_cols,
             "3e_Full_Advanced": tda_cols + fr_cols + ps_cols + lap_cols,
+            "3g_EventRate_Only": ["event_rate_hz", "input_events_500ms"],
         }
+        if zz_cols:
+            cur_sets["3f_Plus_ZigZag"] = tda_cols + zz_cols
 
         for name, cols in cur_sets.items():
             cols = [c for c in cols if c in tr_df.columns]
@@ -186,6 +199,7 @@ def run_advanced_ablation(df, n_splits=3):
             records.append({
                 "stage": name, "fold": fold, "roc_auc": auc,
                 "preds": preds, "y_te": y_te,
+                "session_id": te_df["session_id"].to_numpy(),
             })
 
     # Summary
@@ -201,26 +215,44 @@ def run_advanced_ablation(df, n_splits=3):
     print(summary.to_string(index=False))
 
     # DeLong vs baseline
-    print("\n=== DeLong tests vs 3_Kernel_Plus_TDA_H0_H1 ===")
-    baseline = {r["fold"]: (r["preds"], r["y_te"]) for r in records if r["stage"] == "3_Kernel_Plus_TDA_H0_H1"}
-    for stage in cur_sets:
-        if stage == "3_Kernel_Plus_TDA_H0_H1":
-            continue
-        stage_preds = {r["fold"]: (r["preds"], r["y_te"]) for r in records if r["stage"] == stage}
-        common = sorted(set(baseline) & set(stage_preds))
-        if not common:
-            continue
-        y_all, p_b, p_a = [], [], []
-        for f in common:
-            pb, y = baseline[f]
-            pa, _ = stage_preds[f]
-            y_all.append(y); p_b.append(pb); p_a.append(pa)
-        y_all = np.concatenate(y_all)
-        p_b = np.concatenate(p_b)
-        p_a = np.concatenate(p_a)
-        z, p = delong_roc_test(y_all, p_b, p_a)
-        mark = "X" if p < 0.05 else " "
-        print(f"  {mark} {stage:30s}: z = {z:7.3f}, p = {p:.3e}")
+    print("\n=== DeLong tests (SESSION-LEVEL) vs 3_Kernel_Plus_TDA_H0_H1 ===")
+
+    def get_session_level_preds(stage_name):
+        """Aggregate predictions per session_id (mean over windows), return (y_sess, p_sess)."""
+        preds_by_session = {}
+        for r in records:
+            if r["stage"] != stage_name:
+                continue
+            sids = r.get("session_id", None)
+            if sids is None:
+                continue
+            for sid, pred, label in zip(sids, r["preds"], r["y_te"]):
+                if sid not in preds_by_session:
+                    preds_by_session[sid] = {"preds": [], "label": int(label)}
+                preds_by_session[sid]["preds"].append(float(pred))
+        if not preds_by_session:
+            return None, None
+        sids_sorted = sorted(preds_by_session.keys())
+        y_sess = np.array([preds_by_session[s]["label"] for s in sids_sorted])
+        p_sess = np.array([np.mean(preds_by_session[s]["preds"]) for s in sids_sorted])
+        return y_sess, p_sess
+
+    y_base, p_base = get_session_level_preds("3_Kernel_Plus_TDA_H0_H1")
+    if y_base is not None and len(np.unique(y_base)) > 1:
+        for stage in cur_sets:
+            if stage == "3_Kernel_Plus_TDA_H0_H1":
+                continue
+            y_stage, p_stage = get_session_level_preds(stage)
+            if y_stage is None or len(y_stage) < 10:
+                continue
+            try:
+                z, p = delong_roc_test(y_base, p_base, p_stage)
+                mark = "X" if p < 0.05 else " "
+                print(f"  {mark} {stage:30s}: z = {z:7.3f}, p = {p:.3e}  (N={len(y_stage)} sessions)")
+            except Exception as e:
+                print(f"  ⚠ DeLong failed for {stage}: {e}")
+    else:
+        print("  ⚠ Not enough sessions for session-level DeLong.")
 
     return summary
 

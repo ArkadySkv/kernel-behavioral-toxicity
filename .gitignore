@@ -1,3 +1,5 @@
+cd ~/Documents/kernel-behavioral-toxicity
+cat > .gitignore << 'EOF'
 # Python
 __pycache__/
 *.py[cod]
@@ -10,68 +12,62 @@ venv/
 rust/target/
 **/*.rs.bk
 
-LESSONS.md
-CHANGELOG.md
-scripts/collect_linux_sessions.sh
-docs/ATTACKS.md
-docs/*.md
-
-# Патчи и бэкапы
-apply_*.py
-apply_*.sh
-diagnose_090.py
-*.bak
-*.bak_v1.1
-*.bak_v1.2
-*.bak_v2_maha
-*.pre_*.bak
-*.v*.bak
-
-# Данные (только манифесты — в репозиторий)
-data/archive_dirty/
-data/archive_legacy/
-data/archive_v20/
-data/raw_v1_baseline/
-data/raw/
-data/processed/
-data/tmp/
-data/raw_linux/*.parquet    # комментарий: если хотите включить сырые паркеты, уберите
+# Data (только манифесты; паркеты — не коммитить)
+data/raw_linux/*.parquet
 data/raw_win/*.parquet
-!data/raw_linux/*_manifest.json
-!data/raw_win/*_manifest.json
-
-# Логи (только ключевые)
-bench_*.log
-benchmark_v*.log
-!docs/bench_calib.log
-!docs/bench_calib_linux.log
-!docs/bench_calib_win.log
-
-# LaTeX
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.toc
-paper/*.synctex.gz
-paper/*.fls
-paper/*.fdb_latexmk
-paper/main.tex.bak*
-paper/main_old.tex
-
-# Архивы
-*.zip
-
-# OS / Editor
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# Сам себя
-tree.txt
-*.bak*
-rollback_*.py
 data/raw_linux_backup/
 data/raw/
+data/archive_*
+data/processed/
+data/tmp/
+
+# fzz (C++ репо, не наш код)
+fzz/
+fzz_clean/
+
+# Мусор
+re
+shutil
+tree_structure.txt
+*.bak
+*.zip
+apply_*.py
+rollback_*.py
+
+# Логи
+docs/*.log
+
+# Внутренние файлы (не для публики)
+LESSONS.md
+DECISIONS.md
+AUDIT.md
+CHANGELOG.md
+CITATION.md
+paper/HACKER_ARTICLE.md
+paper/README_ZENODO.md
+paper/anti-cheat-comparison.md
+paper/comparison_anti_cheats.tex
+paper/detector_improvement_ideas_v2.md
+paper/deterctor_improvement_ideas.md
+paper/methodology.txt
+paper/real_world_calibration.tex
+paper/thebibliography
+paper/threats_of_validity.tex
+paper/zenodo.json
+paper/zenodo_kbm_tda_ideas_v2.0.zip
+paper/apply_fig_update.py
+paper/main.tex.bak*
+paper2/*.bak*
+paper3/*.bak*
+scripts/fix_linux_sessions.sh
+scripts/record_140_linux.sh
+scripts/record_missing_linux.sh
+zenodo.json
+CITATION.cff
+
+# OS
+.DS_Store
+Thumbs.db
+EOF
+
+echo "✅ .gitignore создан."

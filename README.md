@@ -57,4 +57,24 @@ OMP_NUM_THREADS=2 PYTHONPATH=. python3 src/run_benchmark.py
 # 3. Regenerate all three 300-DPI publication figures
 ```bash
 OMP_NUM_THREADS=2 PYTHONPATH=. python3 scripts/generate_all_figures.py
-```
+``
+
+## Paper 2: Beyond Euclidean TDA (In Progress)
+
+We extend Paper 1 with two advanced topological features:
+- **Fisher-Rao** (symmetric KL for Gaussians, Amari & Nagaoka 2000, §3.4)
+- **Path Signatures** (level-2, time-augmented, Chevyrev & Kormilitzin 2016, §2–4)
+
+Results (60 Linux + 60 Windows sessions, `StratifiedGroupKFold(n_splits=3)`):
+
+| Method | Linux AUC | Δ vs baseline | DeLong p | Windows AUC | Δ vs baseline | DeLong p |
+|---|---|---|---|---|---|---|
+| Paper 1 baseline (Euclidean H0/H1) | 0.8223 | — | — | 0.6724 | — | — |
+| **+ Fisher-Rao** | **0.8677** | **+0.045** | **1.4e-9** | **0.6942** | **+0.022** | **3.3e-3** |
+| **+ Path Signatures** | **0.8602** | **+0.038** | **1.4e-2** | **0.7172** | **+0.045** | **2.6e-4** |
+| + Laplacian | 0.8129 | −0.009 | 3.1e-4 (worse) | 0.6804 | +0.008 | n.s. |
+| Full Advanced | 0.8604 | +0.038 | 8.6e-3 | 0.7201 | +0.048 | 1.7e-4 |
+
+**Takeaway:** Fisher-Rao is best on Linux (+0.045), Path Signatures is best on Windows (+0.045). Laplacian is a negative control. ZigZag is deferred to Paper 2b (`gudhi` dependency).
+
+See `PAPER_2_OUTLINE.md` and `paper2/bench_advanced_v1.log` for details.`
