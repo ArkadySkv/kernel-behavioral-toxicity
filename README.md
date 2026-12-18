@@ -28,11 +28,7 @@ Cross-kernel behavioral anomaly framework (Linux `eBPF` + Windows `ETW`) for rea
 - **Key contribution:** Honest negative result — effect sizes are real, sample too small for significance.
 
 ### Paper 3 — ZigZag Persistence via FastZigzag
-<<<<<<< HEAD
-**DOI:** [10.5281/zenodo.25184426](https://zenodo.org/records/25184426) (v1, 2026-12-14)
-=======
-**DOI:** [10.5281/zenodo.25184426](https://zenodo.org/records/25177879) (v1.0, 2026-12-14)
->>>>>>> 499ca49 (docs: fix MathJax in README, sync Paper 3 DOI, and add interactive notebooks)
+**DOI:** [10.5281/zenodo.25184426](https://zenodo.org/records/25177879) (v1.0, 2026-12-14) (docs: fix MathJax in README, sync Paper 3 DOI, and add interactive notebooks)
 
 - **Method:** ZigZag persistence (Carlsson & de Silva 2010) on sliding-window point clouds, implemented via **FastZigzag** (`fzz`, Dey & Hou 2022, up to 873× faster than Dionysus 2).
 - **Results:**
