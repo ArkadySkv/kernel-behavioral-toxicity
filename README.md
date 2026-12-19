@@ -14,7 +14,7 @@ Cross-kernel behavioral anomaly framework (Linux `eBPF` + Windows `ETW`) for rea
 ## Three Papers (Zenodo DOIs)
 
 ### Paper 1 — Baseline: Euclidean TDA + LightGBM
-**DOI:** [10.5281/zenodo.25082033](https://zenodo.org/records/25082033) (v2, 2026-12-12)
+**DOI:** [10.5281/zenodo.25112177](https://zenodo.org/records/25112177) (v2, 2026-12-12)
 
 - **Method:** Causal `ASOF JOIN` (Δ=500ms), Euclidean $H_0/H_1$ TDA, neuro-symbolic guardrails, dynamic calibration (Cartea 2026).
 - **Results (N=60 Linux + 60 Windows):** Linux session AUC **0.9160** (TPR 100%), Windows **0.7117** (TPR 78.95%).
