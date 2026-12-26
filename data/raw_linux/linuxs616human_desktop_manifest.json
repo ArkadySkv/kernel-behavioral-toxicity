@@ -1,0 +1,11 @@
+{
+  "session_id": 616,
+  "mode": "human",
+  "artifacts": {
+    "actions_file": "linuxs616human_desktop_actions.parquet",
+    "kernel_file": "linuxs616human_desktop_kernel.parquet",
+    "actions_sha256": "4d117ca9e3a68d1159dd2fe25adc6f829222da281446f1d906bc73760babb400",
+    "kernel_sha256": "8a1c4e35b8260561cb8e32b4a565ac748a0e32e6a8a119ede6ff618fa7cad1d6"
+  },
+  "target_binary": null
+}

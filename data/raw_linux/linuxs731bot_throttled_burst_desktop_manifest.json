@@ -1,0 +1,11 @@
+{
+  "session_id": 731,
+  "mode": "bot_throttled_burst",
+  "artifacts": {
+    "actions_file": "linuxs731bot_throttled_burst_desktop_actions.parquet",
+    "kernel_file": "linuxs731bot_throttled_burst_desktop_kernel.parquet",
+    "actions_sha256": "84828164ba7f1bf024f6f9c76266f061dc1db27b47de3207ef0ecbf58d2a95c6",
+    "kernel_sha256": "066cf3de09f80262ddb383881fe5ad23c9bdc3b9850fd75c43689f216e82e696"
+  },
+  "target_binary": null
+}

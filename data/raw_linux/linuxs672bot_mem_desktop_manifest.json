@@ -1,0 +1,11 @@
+{
+  "session_id": 672,
+  "mode": "bot_mem",
+  "artifacts": {
+    "actions_file": "linuxs672bot_mem_desktop_actions.parquet",
+    "kernel_file": "linuxs672bot_mem_desktop_kernel.parquet",
+    "actions_sha256": "6a099f463afad2c7b9e1f725cd86a90b17f6388f8bbab6df83bd35ae4dff0832",
+    "kernel_sha256": "a043f4a3e304f7ba87c9cc1791b4246883f81659c63affdbe43d95d51c9e7621"
+  },
+  "target_binary": null
+}

@@ -1,0 +1,11 @@
+{
+  "session_id": 709,
+  "mode": "bot_stealth_jitter",
+  "artifacts": {
+    "actions_file": "linuxs709bot_stealth_jitter_desktop_actions.parquet",
+    "kernel_file": "linuxs709bot_stealth_jitter_desktop_kernel.parquet",
+    "actions_sha256": "c9d452a8ae7dfd7f3f3f82e1edaef4fb0f1969bdbc060b4ebea3d42e2199ee67",
+    "kernel_sha256": "f09488e3277e7697d5c42adfbb3774e317f24bb45bc84a86b8663cca3a1d713c"
+  },
+  "target_binary": null
+}
