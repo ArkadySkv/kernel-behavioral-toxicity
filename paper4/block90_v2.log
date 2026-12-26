@@ -1,0 +1,20 @@
+[GATE-PASS][L6] Verified SHA-256 integrity across 250 real sessions.
+[GATE-PASS][L6] Verified SHA-256 integrity across 250 real sessions.
+  L0-kernel censor linux/calm: kernel med=0.034 lag med=0.015
+  L0-kernel censor linux/stress: kernel med=0.019 lag med=0.000
+  L0-kernel censor win10/calm: kernel med=0.057 lag med=0.038
+  L0-kernel censor win10/stress: kernel med=0.056 lag med=0.051
+sessions=499 linux=250 win=249
+== guard diagnostics: prov by os/class ==
+  linux label=0: irq med=1.000 frac(irq<0.8)=0.000 frac(mem>0)=0.000
+  linux label=1: irq med=1.000 frac(irq<0.8)=0.000 frac(mem>0)=0.250
+  win10 label=0: irq med=0.400 frac(irq<0.8)=0.803 frac(mem>0)=0.000
+  win10 label=1: irq med=0.297 frac(irq<0.8)=0.691 frac(mem>0)=0.255
+== calm: within + cross ==
+  K0    calm calib=0 linux ->linux  AUC=0.8952 TPR=0.747 FPR=0.154
+  K0    calm calib=0 win10 ->win10  AUC=0.7495 TPR=0.381 FPR=0.077
+  K0    calm calib=0 linux ->win10  AUC=0.3814 TPR=0.000 FPR=0.000
+  K0    calm calib=8 linux ->win10  AUC=0.6189 TPR=0.586 FPR=0.405
+  K0    calm calib=0 win10 ->linux  AUC=0.7061 TPR=0.372 FPR=0.200
+  K0    calm calib=8 win10 ->linux  AUC=0.6409 TPR=0.193 FPR=0.195
+  K1    calm calib=0 linux ->linux  AUC=0.9461 TPR=0.595 FPR=0.103
