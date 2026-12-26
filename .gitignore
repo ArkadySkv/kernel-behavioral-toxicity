@@ -1,5 +1,3 @@
-cd ~/Documents/kernel-behavioral-toxicity
-cat > .gitignore << 'EOF'
 # Python
 __pycache__/
 *.py[cod]
@@ -7,12 +5,14 @@ __pycache__/
 .venv/
 venv/
 .env
+.ipynb_checkpoints/
+.pytest_cache/
 
 # Rust
 rust/target/
 **/*.rs.bk
 
-# Data (только манифесты; паркеты — не коммитить)
+# Данные: манифесты коммитим, паркеты и бэкапы — нет
 data/raw_linux/*.parquet
 data/raw_win/*.parquet
 data/raw_linux_backup/
@@ -25,17 +25,33 @@ data/tmp/
 fzz/
 fzz_clean/
 
-# Мусор
-re
-shutil
-tree_structure.txt
-*.bak
-*.zip
-apply_*.py
-rollback_*.py
+# LaTeX-артефакты сборки
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.spl
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.blx
 
-# Логи
-docs/*.log
+# Статьи: tex/pdf/bib — только на Zenodo, в репо не идут (правило: только figures)
+paper*/main.tex
+paper*/main.pdf
+paper*/main.log
+paper*/references.bib
+
+# Старые плейсхолдер-графики в корне paper4/ (финальные — в paper4/figures/)
+paper4/fig*.png
 
 # Внутренние файлы (не для публики)
 LESSONS.md
@@ -43,31 +59,19 @@ DECISIONS.md
 AUDIT.md
 CHANGELOG.md
 CITATION.md
-paper/HACKER_ARTICLE.md
-paper/README_ZENODO.md
-paper/anti-cheat-comparison.md
-paper/comparison_anti_cheats.tex
-paper/detector_improvement_ideas_v2.md
-paper/deterctor_improvement_ideas.md
-paper/methodology.txt
-paper/real_world_calibration.tex
-paper/thebibliography
-paper/threats_of_validity.tex
-paper/zenodo.json
-paper/zenodo_kbm_tda_ideas_v2.0.zip
-paper/apply_fig_update.py
-paper/main.tex.bak*
-paper2/*.bak*
-paper3/*.bak*
-scripts/fix_linux_sessions.sh
-scripts/record_140_linux.sh
-scripts/record_missing_linux.sh
-zenodo.json
 CITATION.cff
+zenodo.json
+submit_hacker/
+*.docx
+tree.txt
+
+# Мусор
+*.bak
+*.zip
+apply_*.py
+rollback_*.py
+docs/*.log
 
 # OS
 .DS_Store
 Thumbs.db
-EOF
-
-echo "✅ .gitignore создан."

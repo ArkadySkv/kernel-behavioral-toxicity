@@ -1,0 +1,11 @@
+{
+  "session_id": 696,
+  "mode": "bot_uinput",
+  "artifacts": {
+    "actions_file": "linuxs696bot_uinput_desktop_actions.parquet",
+    "kernel_file": "linuxs696bot_uinput_desktop_kernel.parquet",
+    "actions_sha256": "7a8d8a0bce705f267c8aa97b91e549bc950749ea65e1e1c3d6968badafc6b314",
+    "kernel_sha256": "2fef84dc1efcae524bfd73b687a4641fffc0a6ddf7154b695d7402e8978c6270"
+  },
+  "target_binary": null
+}

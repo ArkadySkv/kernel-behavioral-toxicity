@@ -1,0 +1,27 @@
+{
+  "collector_version": "3.0.0-paper1",
+  "git_commit": "untracked-no-git",
+  "recorded_utc": "2026-12-25T06:36:27.690671+00:00",
+  "os_platform": "Windows-10-10.0.19045-SP0",
+  "kernel_release": "10",
+  "session_id": 61,
+  "mode": "human",
+  "workload": "desktop",
+  "workload_semantic": "system_calm",
+  "duration_sec": 60,
+  "target_binary": "C:\\Windows\\System32\\cmd.exe",
+  "artifacts": {
+    "actions_file": "win10s061human_desktop_actions.parquet",
+    "actions_sha256": "23f9e482e58d984c1a5b7c319684c4cf9fc1415a44f68a6c497a3af14803f073",
+    "kernel_file": "win10s061human_desktop_kernel.parquet",
+    "kernel_sha256": "00586fbc1a3adc297fc62e7edfd9c335cc0b6c72da20eee3264f85821a9e128d"
+  },
+  "gate_diagnostics": {
+    "kernel_event_count": 157146,
+    "action_event_count": 74,
+    "kernel_density_hz": 2619.1,
+    "lost_events": 0,
+    "mean_hw_irq": 1.0,
+    "total_mem_read_bytes": 0.0
+  }
+}

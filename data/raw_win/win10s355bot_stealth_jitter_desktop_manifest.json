@@ -1,0 +1,27 @@
+{
+  "collector_version": "3.0.0-paper1",
+  "git_commit": "untracked-no-git",
+  "recorded_utc": "2026-12-25T11:26:26.415189+00:00",
+  "os_platform": "Windows-10-10.0.19045-SP0",
+  "kernel_release": "10",
+  "session_id": 355,
+  "mode": "bot_stealth_jitter",
+  "workload": "desktop",
+  "workload_semantic": "system_calm",
+  "duration_sec": 60,
+  "target_binary": "C:\\Windows\\System32\\cmd.exe",
+  "artifacts": {
+    "actions_file": "win10s355bot_stealth_jitter_desktop_actions.parquet",
+    "actions_sha256": "593fe8eb3c552c33d3d66c0ea2202d7586fdd394718c0222b64bf611354a5577",
+    "kernel_file": "win10s355bot_stealth_jitter_desktop_kernel.parquet",
+    "kernel_sha256": "8925652916d12293d2bdbe9bfd53dea269f3a7e6c1b9faded939290426807318"
+  },
+  "gate_diagnostics": {
+    "kernel_event_count": 5921,
+    "action_event_count": 94,
+    "kernel_density_hz": 98.683,
+    "lost_events": 0,
+    "mean_hw_irq": 1.0,
+    "total_mem_read_bytes": 0.0
+  }
+}
