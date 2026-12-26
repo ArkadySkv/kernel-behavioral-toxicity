@@ -12,7 +12,7 @@ venv/
 rust/target/
 **/*.rs.bk
 
-# Данные: манифесты коммитим, паркеты и бэкапы — нет
+# Data: manifests YES, parquet NO
 data/raw_linux/*.parquet
 data/raw_win/*.parquet
 data/raw_linux_backup/
@@ -21,11 +21,11 @@ data/archive_*
 data/processed/
 data/tmp/
 
-# fzz (C++ репо, не наш код)
+# fzz (C++ repo, not ours)
 fzz/
 fzz_clean/
 
-# LaTeX-артефакты сборки
+# LaTeX build artifacts (never commit)
 *.aux
 *.bbl
 *.blg
@@ -42,30 +42,31 @@ fzz_clean/
 *.nav
 *.snm
 *.vrb
-*.blx
 
-# Статьи: tex/pdf/bib — только на Zenodo, в репо не идут (правило: только figures)
-paper*/main.tex
-paper*/main.pdf
-paper*/main.log
-paper*/references.bib
+# Article text lives on Zenodo only, NOT in repo
+paper4/main.tex
+paper4/main.pdf
+paper4/main.log
+paper4/references.bib
 
-# Старые плейсхолдер-графики в корне paper4/ (финальные — в paper4/figures/)
+# Old placeholder figures in paper4/ root (final ones in paper4/figures/)
 paper4/fig*.png
 
-# Внутренние файлы (не для публики)
-LESSONS.md
+# Private audit log
 DECISIONS.md
+LESSONS.md
 AUDIT.md
 CHANGELOG.md
 CITATION.md
 CITATION.cff
 zenodo.json
+
+# Submitted / private
 submit_hacker/
 *.docx
 tree.txt
 
-# Мусор
+# Misc
 *.bak
 *.zip
 apply_*.py
