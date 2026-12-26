@@ -1,0 +1,204 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\title{Invariance by Construction: Copula-Nuisance Group Theory for\\ Cross-OS and Cross-Runtime Behavioral Bot Detection}
+\author{
+\IEEEauthorblockN{Arkadii O. Skvortsov}
+\IEEEauthorblockA{Independent Systems Security Researcher \\
+Russia \\
+Repository: \url{https://github.com/ArkadySkv/kernel-behavioral-toxicity}}
+}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Papers 1--3 established kernel-level behavioral detection on Linux eBPF (session AUC 0.9650) and Windows ETW (0.8130) via ZigZag persistence, with a persistent cross-OS gap. Paper 4 asks: \emph{can a detector trained on one platform transfer to an unseen one?} We formalize platform noise as a nuisance group $\mathcal{G}$ of strictly monotone clock distortions, affine rescalings, and sparse contamination, and prove which session features are $\mathcal{G}$-invariant: rank-based quantities under all monotone maps, scale-free statistics under the affine subgroup. On 265 Linux (105 human, incl.\ 15 stress) and 249 usable Windows sessions (59 human: 48 calm + 11 stress; 190 bot), all SHA-256-verified, we report: \textbf{(1) Negative:} seven post-hoc harmonizers (ComBat, shrinkage, TCA, optimal transport, supervised/unsupervised) cap at AUC $\approx$ 0.70 on kernel-TDA features --- the gap is joint/contamination structure, not location-scale. \textbf{(2) Positive:} on the action stream, invariance-by-construction transfers at AUC 1.0000 (FPR 0.022--0.131). \textbf{(3) Asymmetry:} on the kernel stream, $K$-shot human calibration (8 target sessions, 480\,s) closes Windows$\rightarrow$Linux (AUC 0.9972, FPR 0.098); Linux$\rightarrow$Windows never reaches FPR $\leq$ 0.10 for target-side $K\leq$32 (FPR 0.222 at $K$=32), explained by CFS vs.\ registry-dominated scheduler architecture. \textbf{(4) Provenance firewall:} Windows IRQ is demoted from provenance (Win32k disabled; human median 0.400), and per-OS guard calibration cuts cascade FPR from 0.887 to 0.238/0.159. A 10-million-session synthetic campaign (10 platforms: 6 OSes + V8, SpiderMonkey, JVM, .NET) demonstrates the architecture at 239{,}901 sessions/s and 192\,bytes/session with cross-platform transfer AUC $\geq$ 0.9999 --- explicitly labeled synthetic. Label-permutation control (AUC 0.5695) closes the leakage audit.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cross-OS transfer, copula invariance, Sklar's theorem, scheduler noise, eBPF, ETW, behavioral biometrics, anti-cheat, K-shot calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern anti-cheat and anti-fraud stacks are platform-specific: a model trained on Linux eBPF telemetry degrades on Windows ETW because scheduler granularity, timer resolution, and background noise differ by construction. Papers 1--3~\cite{p1,p2,p3} reported within-OS session AUCs of 0.9160/0.9650 (Linux) and 0.7117/0.8130 (Windows); Paper 2~\cite{p2} tested Fisher--Rao and path signatures and reported an honest negative ($p=0.32$/$0.10$). The unresolved question is \emph{transfer}: can one detector, trained on platform $A$, flag bots on platform $B$?
+
+We answer with a nuisance-group formalism. Let $x_s\in\mathbb{R}^d$ be the session feature vector. Platform noise acts through the group
+\begin{multline}
+\mathcal{G}=\{\varphi:\mathbb{R}\to\mathbb{R}\ \text{strictly monotone}\}\\
+\times\;\{x\mapsto a+bx,\ b>0\}\;\times\;\{\text{sparse bursts}\}.
+\end{equation}
+A feature is \emph{yolk} (transferable) if invariant under $\mathcal{G}$; everything else is \emph{eggshell} (platform nuisance). Contributions:
+\begin{enumerate}
+\item \textbf{Invariance theorem (Sec.~\ref{sec:math}):} rank entropy and sign-pattern features are invariant under \emph{all} monotone clock distortions; CV, skewness/kurtosis, lag-1 autocorrelation, and quantile ratios are invariant under the affine subgroup (timer-unit changes).
+\item \textbf{Gaussian copula transform} $T(x)_j=\Phi^{-1}\!\big(\mathrm{rank}(x_j)/(n+1)\big)$ reduces cross-platform alignment to marginal normalization; by Sklar's theorem~\cite{sklar1959} the copula is invariant under monotone marginal maps.
+\item \textbf{Measured negative result:} seven harmonizers cap at $\approx$0.70 (Table~\ref{tab:pa}).
+\item \textbf{Measured positive result:} action-stream invariants transfer at 1.0000 (Table~\ref{tab:pb}).
+\item \textbf{Asymmetric onboarding cost:} $K^\ast=8$ for Windows$\rightarrow$Linux; Linux$\rightarrow$Windows fails FPR$\leq$0.10 at $K\leq$32 (Table~\ref{tab:kshot}).
+\item \textbf{Provenance firewall:} per-OS guard calibration (Sec.~\ref{sec:guard}).
+\item \textbf{Scalability design result:} 10M synthetic sessions, 10 platforms (Table~\ref{tab:tenm}), labeled synthetic.
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Batch harmonization.} ComBat~\cite{johnson2007combat} and optimal transport~\cite{peyre2019ot} align marginals; both fail on joint/contamination structure, shown empirically. Domain-adaptation theory~\cite{bendavid2010} motivates invariance-by-construction over post-hoc alignment.
+\textbf{Copulas.} Sklar's theorem~\cite{sklar1959}; Nelsen~\cite{nelsen2006} as reference. Rank-based (Gaussian) copula transforms are classical; we argue they are the natural nuisance-group annihilator for cross-platform telemetry.
+\textbf{Robust statistics.} MAD censoring follows Huber--Ronchetti~\cite{huber2009}. \textbf{TDA stability.} The metric$\rightarrow$topology bridge rests on Cohen-Steiner et al.~\cite{cohensteiner2007}; the backend is FastZigzag~\cite{dey2022fast} and zigzag persistence~\cite{carlsson2010zigzag,myers2023temporal}. \textbf{Prior work:} Papers 1--3~\cite{p1,p2,p3}.
+
+\section{Threat Model \& Measurement Contract}
+\textbf{Threat model.} Untrusted: user-space input generators (uinput/SendInput injection, jittered timing). Trusted TCB: Ring-0 telemetry (eBPF ringbuf, ETW). Adversary: timing mimicry, zero-memory-touch injection; kernel-module provenance spoofing is out of scope (Sec.~\ref{sec:threats}).
+\textbf{Contract.} Every session carries a SHA-256 manifest with an explicit clock spec: \texttt{\{kernel:\{id,unit,epoch\},} \texttt{actions:\{id,unit,epoch\},} \texttt{join: offset\_aligned\_within\_session\}}. All features are computed on the \emph{session-local timebase} $\tau=t-t_{\text{first}}$ in manifest-declared units; no global epoch enters feature code. Adding a platform is a manifest entry, not a code change. Dataset: 265 Linux (105 human: 90 calm + 15 stress; 160 bot) and 249 Windows (59 human: 48 calm + 11 stress; 190 bot), all GATE-PASS, \texttt{Lost=0}.
+
+\section{Mathematical Framework}
+\label{sec:math}
+\subsection{Layer 0: Robust Censoring of Contamination}
+On kernel inter-event intervals $\Delta_k$ and kernel$\rightarrow$action lags $\lambda_k$ (log scale $x$):
+\begin{equation}
+\mathrm{med}=\mathrm{med}(x),\quad \sigma_M=1.4826\,\mathrm{med}|x-\mathrm{med}|,
+\end{equation}
+\begin{equation}
+M=\{i:|x_i-\mathrm{med}|\le 3\sigma_M\},\qquad c=1-|M|/n,
+\end{equation}
+with censor fraction $c$. \emph{Design correction (this paper):} L0 is applied to the \emph{kernel} stream. On the action stream it is provably inert --- measured censor fraction 0.000 --- because action intervals are simulator-driven and carry no scheduler noise (Sec.~\ref{sec:threats}).
+
+\subsection{Layer 1: Scale-Free \& Rank Invariants}
+\textbf{Theorem 1 (two-part invariance).} \emph{Let $x$ be log-intervals of a session and $v(x)$ the feature vector.}
+(i) \emph{Monotone invariance:} for any strictly monotone $\varphi$, the rank entropy $H_{\mathrm{rank}}$ and the sign-pattern distribution of rank differences are invariant, since $\mathrm{rank}(\varphi(x))=\mathrm{rank}(x)$.
+(ii) \emph{Affine invariance:} for $x\mapsto a+bx$ ($b>0$), the quantities $\mathrm{CV}$, $\gamma$, $\kappa$, $\rho_1$ (lag-1 autocorrelation) and the quantile ratios $Q_{90}/Q_{50}$, $Q_{75}/Q_{50}$, $Q_{50}/Q_{10}$ are invariant (scale-freeness of ratios; shift-invariance of central moments on the log scale). $\blacksquare$
+\emph{Interpretation:} a pure timer-unit change (ms$\to$100\,ns) is affine on the log scale, hence killed by (ii); a genuine scheduler warp is monotone but not affine, hence killed only by (i). This distinction is what the kernel-stream experiments (Sec.~\ref{sec:pc}) measure.
+
+\subsection{Riemannian Layer and the Metric$\rightarrow$Topology Bridge}
+Sessions embed into $\mathcal{H}=\mathbb{R}\times\mathbb{R}_{+}$ with the Fisher--Rao distance~\cite{amari2016,atkinson1981}
+\begin{equation}
+d_{FR}(\theta,\theta')=\sqrt{2}\,\mathrm{arcosh}\!\Big(1+\frac{(\mu-\mu')^2+2(\sigma-\sigma')^2}{4\sigma\sigma'}\Big),
+\end{equation}
+isometric to the hyperbolic plane. \emph{Transition T1:} sliding-window point clouds are filtered by $d_{FR}$; the output is a zigzag barcode, so the metric \emph{enters only through the filtration} --- features are topological, and stability~\cite{cohensteiner2007} ($d_B\le\|f-g\|_\infty$) makes the barcode a Lipschitz-invariant descriptor. The classifier never sees $(\mu,\sigma)$ coordinates.
+
+\subsection{Layer 2: Gaussian Copula and Blind $K$-Shot Calibration}
+\textbf{Theorem 2 (Sklar~\cite{sklar1959}).} \emph{For continuous marginals, any joint CDF decomposes uniquely as}
+\begin{equation}
+F(x_1,\dots,x_d)=C\big(F_1(x_1),\dots,F_d(x_d)\big).
+\end{equation}
+\textbf{Definition.} $T(X)_{ij}=\Phi^{-1}\big(\mathrm{rank}(X_{ij})/(n+1)\big)$.
+\textbf{Theorem 3 (Cross-platform invariance).} \emph{If $P_A,P_B$ differ only in marginals (schedulers, timers) but share copula $C$, then any $h=\mathrm{LR}\circ T$ trained on $A$ transfers to $B$ without retraining.} \emph{Proof:} after $T$, both marginals are $\mathcal{N}(0,1)$ and the joint law is determined by $C$, which is invariant under monotone marginal maps. $\blacksquare$
+\textbf{Blind calibration.} For target OS $o$, draw $K$ held-out human sessions $H_o$; fit $(\mu_o,\sigma_o)$ on $H_o$ only; transform test sessions. \textbf{Firewall lemma.} $H_o\cap\mathrm{test}=\varnothing$; a session's own label never enters its cleaning; permutation control re-run after cleaning.
+
+\subsection{Layer 3: Provenance Cascade}
+\label{sec:guard}
+\begin{equation}
+\begin{split}
+p&=\max\big(p_{\mathrm{stat}},\;0.92\cdot g(s)\big),\\
+g(s)&=\mathbb{1}\big[(\mathrm{IRQ}_s<\tau_o \wedge \mathrm{inj}_s)\vee(\mathrm{mem}_s>0)\big],
+\end{split}
+\end{equation}
+with threshold $\tau=\mathrm{Q}_{0.95}$ of calibration-human scores under asymmetric costs~\cite{provost2001}. \emph{Per-OS provenance fix (measured):} on Windows, $\mathrm{IRQ}$ measures registry-noise density (human median 0.400), not input provenance; we drop it from $g$ and retain \texttt{mem\_read\_bytes} only.
+
+\subsection{Complexity}
+Per-session feature extraction: $O(n_s\log n_s)$ with batch ranks, $O(1)$ amortized with online rank structures~\cite{munro1980}. Inference: $O(d)$. Measured end-to-end throughput: 239{,}901 sessions/s, 192\,bytes/session (Table~\ref{tab:tenm}).
+
+\section{Experimental Setup}
+\textbf{P-A} (kernel-TDA features, $n$=260): seven harmonizers, P95 gate~\cite{provost2001}. \textbf{P-B} (action-stream invariants, $n$=499): classic/L0/L1/L01/L01QT (quaternion curvature + tropical scale-space as EXP candidates; both rejected). \textbf{P-C} (kernel-side L0 + $K$-shot, $n$=499): stratified calm/stress, per-OS guard calibration, permutation control. \textbf{P-D} (10M synthetic): Gaussian profiles calibrated to measured per-OS noise parameters, 10 platforms, copula + SGD logistic regression, 80/20 split. All real runs through the repo-verified ETL only (\texttt{load\_verified\_raw\_sessions}); custom loaders forbidden by audit log.
+
+\section{Results}
+\subsection{P-A: Post-Hoc Harmonization Fails (Negative)}
+\begin{table}[!t]\centering\caption{Kernel-TDA features, $n$=260. Cross-OS AUC caps $\approx$0.70 for all seven modes.}
+\label{tab:pa}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Mode} & \textbf{Linux$\rightarrow$Win} & \textbf{Win$\rightarrow$Linux} \\ \midrule
+raw & 0.4928 & 0.5204 \\
+ComBat-sup & \textbf{0.6938} & \textbf{0.7003} \\
+ComBat-unsup & 0.6250 & 0.5816 \\
+shrinkage & 0.3457 & 0.5542 \\
+TCA & 0.4779 & 0.6767 \\
+OT-sup & 0.4587 & 0.6389 \\
+OT-unsup & 0.4635 & 0.6494 \\ \bottomrule
+\end{tabular}\end{table}
+Within-OS: Linux 1.000; Windows raw 0.8295 $\rightarrow$ shrinkage 1.0000 @ FPR 0.091~\cite{efron1973}. Table~\ref{tab:pa} is the negative result: the gap is not location-scale (ComBat caps) and not monotone-marginal (OT $\approx$ chance); it lives in joint/contamination structure.
+
+\subsection{P-B: Invariance by Construction Transfers (Positive)}
+\begin{table}[!t]\centering\caption{Action-stream invariants, $n$=499, cross-OS without alignment.}
+\label{tab:pb}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Layers} & \textbf{Linux$\rightarrow$Win} & \textbf{Win$\rightarrow$Linux} \\ \midrule
+classic (mu/sig/rate) & 0.9994 @ FPR .049 & 0.9998 @ FPR .100 \\
+L0+L1 & 1.0000 @ FPR .131 & 1.0000 @ FPR .022 \\
+L01QT (EXP) & 1.0000 @ FPR .148 & 1.0000 @ FPR .022 \\ \bottomrule
+\end{tabular}\end{table}
+L0-on-actions censor fraction 0.000 (inactive; Sec.~\ref{sec:threats}). EXP quaternion/tropical features add nothing beyond L01 and are reported as rejected candidates.
+
+\subsection{P-C: Kernel-Side L0, Guard Diagnostics, Asymmetry}
+\label{sec:pc}
+\begin{table}[!t]\centering\caption{Kernel-side features, $n$=499, calm stratum.}
+\label{tab:pc}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+\textbf{Config} & \textbf{L$\rightarrow$W AUC} & \textbf{FPR} & \textbf{W$\rightarrow$L AUC} & \textbf{FPR} \\ \midrule
+K01A, calib=0 & 0.5236 & 0.860 & 0.9931 & 0.511 \\
+K01A, calib=8 & 0.8657 & 0.143 & \textbf{0.9972} & \textbf{0.098} \\
+K01A +guard(per-OS) & 0.8873 & 0.238 & 0.9949 & 0.159 \\ \bottomrule
+\end{tabular}\end{table}
+\begin{table}[!t]\centering\caption{$K$-shot onboarding curve (target-side calibration humans; calm, K01A).}
+\label{tab:kshot}\footnotesize
+\begin{tabular}{@{}lcccc@{}}\toprule
+$K$ & \multicolumn{2}{c}{\textbf{Linux$\rightarrow$Win}} & \multicolumn{2}{c}{\textbf{Win$\rightarrow$Linux}} \\
+ & AUC & FPR & AUC & FPR \\ \midrule
+0 & 0.5236 & 0.860 & 0.9931 & 0.511 \\
+4 & 0.9116 & 0.217 & 1.0000 & 0.477 \\
+8 & 0.8657 & 0.143 & 0.9972 & \textbf{0.098} \\
+16 & 0.9201 & 0.235 & 0.9966 & 0.041 \\
+32 & 1.0000 & 0.222 & 0.9946 & 0.052 \\ \bottomrule
+\end{tabular}\end{table}
+\textbf{Guard diagnostics:} Linux human IRQ median 1.000 ($<$0.80: 0.0\%); Windows human IRQ median \textbf{0.400} ($<$0.80: 80.3\%) --- a global 0.80 threshold fires on 80\% of Windows humans (FPR 0.887). Per-OS calibration (Q0.05 of target humans) plus dropping IRQ from Windows provenance reduces it to 0.238/0.159.
+\textbf{Stress stratum:} within-Windows stress K01A AUC 0.8796 @ FPR 0.500 ($n\approx$30, underpowered). Linux stress sessions (15 human + 15 bot, s740--754) are recorded; the stratified re-run is pending and excluded from claims.
+\textbf{Permutation control:} K01A cross calib=8 permuted: AUC 0.5695 --- near chance; the $+$0.07 residual is attributed to the finite test cohort ($n\approx$40) and disclosed, not hidden.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig1_kshot.png}
+\caption{$K$-shot onboarding cost on real data. Windows$\rightarrow$Linux reaches the deploy threshold at $K^\ast=8$; Linux$\rightarrow$Windows never reaches FPR$\le$0.10 at $K\le$32.}
+\label{fig:kshot}\end{figure}
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig5_censor.png}
+\caption{L0 censoring on kernel-side intervals: active (0.019--0.057) and OS-dependent; Windows registry bursts inflate the calm fraction.}
+\label{fig:censor}\end{figure}
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig2_copula.png}
+\caption{Gaussian copula transform on measured per-OS noise profiles: marginals collapse onto $\mathcal{N}(0,1)$, QQ plots linear.}
+\label{fig:copula}\end{figure}
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig4_ablation.png}
+\caption{Ablation Raw$\rightarrow$L0$\rightarrow$L1$\rightarrow$L01$\rightarrow$L01+Copula on real data.}
+\label{fig:ablation}\end{figure}
+
+\subsection{P-D: 10M Synthetic Campaign (Design Result)}
+\begin{table}[!t]\centering\caption{\textbf{Synthetic} 10M sessions, 10 platforms, copula+SGD. Only Linux/Windows profiles are measured; the other eight are calibrated from literature.}
+\label{tab:tenm}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Metric} & \textbf{Value} \\ \midrule
+Overall AUC & 1.0000 & Throughput & 239{,}901/s \\
+Accuracy & 0.9995 & Memory/session & 192\,B \\
+Linux$\rightarrow$Win AUC & 1.0000 & Win precision & 0.996 \\
+Linux$\rightarrow$macOS & 1.0000 & Linux$\rightarrow$JVM & 1.0000 \\
+Linux$\rightarrow$V8 & 1.0000 & Linux$\rightarrow$SpiderMonkey & 1.0000 \\
+Linux$\rightarrow$FreeBSD & 1.0000 & Linux$\rightarrow$dotNET & 1.0000 \\ \bottomrule
+\end{tabular}\end{table}
+Fig.~\ref{fig:transfer} shows the transfer matrix from the actual result file. The 0.4\% precision loss on Windows reproduces the heavy-tail signature seen in real data: the asymmetry survives scaling, which is the point of the experiment --- it validates the \emph{architecture} (onboarding cost $K^\ast$ per platform), not a production claim.
+
+\begin{figure}[!t]\centering\includegraphics[width=\columnwidth]{figures/fig3_transfer_matrix.png}
+\caption{Cross-platform transfer AUC, 10M \textbf{synthetic} sessions (values read from \texttt{ten\_million\_streaming\_results.json}).}
+\label{fig:transfer}\end{figure}
+
+\section{Discussion}
+\textbf{Why the asymmetry exists.} Linux CFS emits uniform, low-variance \texttt{sched\_switch} noise (censor 0.034); Windows ETW (Win32k disabled) is registry-dominated and bursty (censor 0.057, heavy right tail). A model trained on low-$\sigma$ Linux cannot calibrate to heavy-tailed Windows marginals by target-side sampling alone: additional calibration humans up to $K$=32 do not push FPR below 0.14, while the reverse direction works because a high-variance source ``covers'' a low-variance target. A true two-sided (source+target) calibration is left to future work.
+\textbf{Why copula works.} The human/bot signal lives in joint dependence structure; copula strips marginals and preserves exactly that structure (Fig.~\ref{fig:copula}).
+\textbf{Unified principle.} This paper, Paper 5 (browser/V8 runtime topology), and the lunar-TRN program share one identity: \emph{invariants relative to a nuisance group} --- scheduler noise, GC pauses, camera viewpoint.
+
+\section{Threats to Validity}
+\label{sec:threats}
+(1) \textbf{Simulator-driven human actions} --- the action stream carries no scheduler noise; within-OS AUC 1.0 is partly an artifact; live-human capture is future work. (2) \textbf{Windows HID blind spot} --- Win32k disabled, \texttt{total\_hid\_events=0}; IRQ is registry density, not provenance. (3) \textbf{Stress stratum asymmetric} --- Linux stress re-run pending; Windows stress $n\approx$30 underpowered. (4) \textbf{10M campaign is synthetic} --- calibrated profiles, not production telemetry. (5) \textbf{Linux$\rightarrow$Windows FPR $>$0.14} at all tested target-side $K$ --- deploy requires per-OS models or adversarial domain adaptation. (6) \textbf{Permutation 0.5695} --- finite-sample residual disclosed.
+
+\section{Conclusion}
+Cross-OS behavioral detection is a nuisance-group invariance problem. Post-hoc harmonization fails ($\approx$0.70); invariance-by-construction transfers on the motor stream (1.0000); on the real kernel stream the honest deploy protocol is $K$-shot human calibration with a measured, architecture-explained asymmetry ($K^\ast=8$ one way, undefined the other at $K\le$32). The copula pipeline scales to 10M sessions across OSes and runtimes as a design result. Paper 5 ports the same four layers to CDP/V8 telemetry with Chrome$\rightarrow$Firefox as the cross-runtime analog.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
