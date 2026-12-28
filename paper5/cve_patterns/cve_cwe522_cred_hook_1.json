@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe522_cred_hook_1",
+  "preset": "cwe522_cred_hook",
+  "cwe": "CWE-522",
+  "cve_refs": [
+    "CVE-2022-24500",
+    "CVE-2023-29336"
+  ],
+  "description": "Credential hooking via prototype getter override",
+  "category": "cve_pattern",
+  "payload": "var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,\"value\");Object.defineProperty(HTMLInputElement.prototype,\"value\",{get:function(){return d.get.call(this)},set:function(v){return d.set.call(this,v)}})",
+  "payload_hash": "f2a17e8662a035489eb55aa44902ff7d9dcc5ce456ae1813d4f2e965e90097ed",
+  "generated_at": "2026-12-27T07:25:33.852033+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe79_xss_1",
+  "preset": "cwe79_xss",
+  "cwe": "CWE-79",
+  "cve_refs": [
+    "CVE-2021-30632",
+    "CVE-2023-4863"
+  ],
+  "description": "Reflected/stored XSS: inline script + event handler injection",
+  "category": "cve_pattern",
+  "payload": "var s=document.createElement(\"script\");s.textContent=\"1+1\";document.body.appendChild(s);var d=document.createElement(\"div\");d.setAttribute(\"onmouseover\",\"1+1\");document.body.appendChild(d)",
+  "payload_hash": "472a2bbc56215028dc9980fabe80389329c00f39f97df706c20b96dae2f50ecb",
+  "generated_at": "2026-12-27T07:25:33.851610+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

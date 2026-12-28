@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_dom_manipulation_burst_1",
+  "preset": "dom_manipulation_burst",
+  "description": "Rapid DOM manipulation",
+  "category": "behavioral",
+  "payload": "for(let i=0;i<1000;i++){var d=document.createElement(\"div\");d.id=\"x\"+i;document.body.appendChild(d)}",
+  "payload_hash": "7a09452e4f4cd3011da10d9104361e04ba0849bb3614528a74a3ace3ff18193f",
+  "generated_at": "2026-12-27T05:13:26.213335+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

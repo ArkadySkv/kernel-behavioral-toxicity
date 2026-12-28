@@ -1,0 +1,44 @@
+{
+  "classifier_comparison": {
+    "LogReg (copula)": {
+      "f1_mean": 0.5846714887678155,
+      "f1_std": 0.03501590395124246,
+      "auc_mean": 0.8386817786493328,
+      "auc_std": 0.018950899751484285
+    },
+    "LogReg (scaled)": {
+      "f1_mean": 0.5479427069028704,
+      "f1_std": 0.03511415023668861,
+      "auc_mean": 0.7858695010783648,
+      "auc_std": 0.041949956593483245
+    },
+    "RandomForest": {
+      "f1_mean": 0.6495524805092348,
+      "f1_std": 0.037543508232371375,
+      "auc_mean": 0.8335072511375381,
+      "auc_std": 0.011258085823563376
+    },
+    "GradientBoosting": {
+      "f1_mean": 0.6271816847170968,
+      "f1_std": 0.036315544184975554,
+      "auc_mean": 0.8283622759108354,
+      "auc_std": 0.017004016132973556
+    },
+    "SVM-RBF (scaled)": {
+      "f1_mean": 0.55847861586462,
+      "f1_std": 0.03423604480415573,
+      "auc_mean": 0.7811787097283797,
+      "auc_std": 0.026650810881308593
+    }
+  },
+  "best_classifier": "RandomForest",
+  "best_f1": 0.6495524805092348,
+  "n_traces": 530,
+  "n_classes": 4,
+  "class_counts": {
+    "code_exec": 106,
+    "data_exfil": 106,
+    "protocol_abuse": 265,
+    "resource_abuse": 53
+  }
+}

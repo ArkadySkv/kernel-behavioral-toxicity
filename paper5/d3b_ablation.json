@@ -1,0 +1,14 @@
+{
+  "E1 context-confounded: benign@site vs adv@blank": {
+    "auc": 0.95,
+    "std": 0.09999999999999999
+  },
+  "E2 control (idle ctx):      benign@blank vs adv@blank": {
+    "auc": 1.0,
+    "std": 0.0
+  },
+  "E3 matched context:         benign@site vs adv@site+payload": {
+    "auc": 1.0,
+    "std": 0.0
+  }
+}

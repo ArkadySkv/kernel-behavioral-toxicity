@@ -1,0 +1,18 @@
+{
+  "v8_internal_auc": 0.9941176470588236,
+  "v8_internal_std": 0.011764705882352944,
+  "v8_multiclass_f1": 0.463768115942029,
+  "v8_multiclass_classes": 23,
+  "sm_internal_auc": 0.9890000000000001,
+  "sm_internal_std": 0.015533834040570918,
+  "cross_runtime_auc": 0.8301800000000003,
+  "cross_runtime_ci": [
+    0.798106469271252,
+    0.8597567886018344
+  ],
+  "cross_runtime_p": 0.0,
+  "n_v8": 96,
+  "n_sm": 600,
+  "n_total": 701,
+  "n_filtered": 5
+}

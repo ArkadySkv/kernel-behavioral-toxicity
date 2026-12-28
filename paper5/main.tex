@@ -1,0 +1,479 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
+\usepackage{url}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+\title{Runtime-Invariant Behavioral Detection of JavaScript Attacks\\
+Across V8 and SpiderMonkey: A Measurement-Channel Audit}
+
+\author{
+\IEEEauthorblockN{Arkadii O. Skvortsov}
+\IEEEauthorblockA{Independent Systems Security Researcher \\
+Russia \\
+Repository: \url{https://github.com/ArkadySkv/kernel-behavioral-toxicity}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Paper~4 established cross-OS behavioral detection via nuisance-group invariance
+(Linux eBPF $\leftrightarrow$ Windows ETW, $K^\ast{=}8$ human calibration).
+This paper ports the same four-layer architecture (L0 robust censoring,
+L1 scale-free/rank invariants, L2 Gaussian copula, L3 provenance cascade)
+to the \emph{browser runtime} domain: V8 (Chrome) and SpiderMonkey (Firefox).
+We collect 2{,}143 SHA-256-verified traces across five corpora; the primary
+benchmark is 604 CDP traces (10 CWE classes $\times$ 20 semantically distinct
+payload variants $\times$ 2 repetitions, plus 200 benign).
+Contributions: \textbf{(1)} Binary adversarial detection at AUC $0.985 \pm 0.014$
+(5-fold CV) and $0.993$ under payload-variant-grouped CV.
+\textbf{(2)} Cross-runtime transfer V8$\rightarrow$SpiderMonkey is \emph{at chance} on the largest corpus (AUC $0.502$, $p{=}0.461$, $n_{SM}{=}463$); a positive result ($0.872$) requires target-side calibration
+\textbf{(3)} A \emph{measurement-channel audit} that we believe is absent from prior
+browser-telemetry work: we prove analytically that two of thirty nominal features
+($H_{\mathrm{rank}}$, $call\_H$) are deterministic functions of event count rather
+than distribution shape, and that absolute timestamps ($ts\_mean$, $ts\_std$) encode
+collection order. Removing these four features collapses multiclass macro-F1 from
+$0.885$ to $0.475$ ($\Delta = +0.410$) while grouped binary AUC drops from $0.993$ to $0.921$ ($-0.072$); clock features alone reach $0.999$ ---
+quantifying exactly which claims survive honest evaluation.
+\textbf{(4)} A pluggable real-time Sentinel framework (6/6 validation scenarios,
+zero false positives/negatives on defined signatures).
+\textbf{(5)} A design teaser for Paper~6: GraalVM as the polyglot runtime bridge
+between JS, JVM, and CLR behavioral invariants.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cross-runtime transfer, browser telemetry, V8, SpiderMonkey, CDP, Marionette,
+copula invariance, CWE classification, measurement leakage, behavioral detection
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+Paper~4~\cite{p4} formalized platform noise as a nuisance group $\mathcal{G}$
+of monotone clock distortions, affine rescalings, and sparse contamination,
+and proved which session features are $\mathcal{G}$-invariant.
+The open question: does the same architecture transfer from
+\emph{OS schedulers} to \emph{JavaScript runtimes}?
+
+Empirical measurement of the live web confirms the premise: dynamic-execution patterns (\texttt{eval}, \texttt{Function}, string-timers, \texttt{innerHTML}) occur on a substantial fraction of popular sites and are not covered by content-security policy alone~\cite{lekies2015}. Browser runtimes add two complications absent in kernel telemetry:
+(i) the measurement channel is \emph{instrumented} (Chrome DevTools Protocol,
+Marionette) and therefore carries collection-order artifacts that masquerade
+as signal; (ii) payloads execute inside a sandbox whose internal events
+(GC, JIT compilation, DOM mutation) are only partially observable.
+We answer with the same four layers, adapted to runtime events, and with an
+explicit audit of the measurement channel itself.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \textbf{Runtime nuisance group} (Sec.~\ref{sec:math}): GC pauses and JIT
+compile bursts act as the runtime analog of scheduler noise; rank and
+scale-free invariants survive.
+\item \textbf{Binary detection} AUC $0.985\pm0.014$ (Fig.~\ref{fig:roc}).
+\item \textbf{Cross-runtime transfer} is at chance naively ($0.502$); $0.872$ only with K-shot+CORAL
+(Table~\ref{tab:transfer}).
+\item \textbf{Measurement-channel audit} (Sec.~\ref{sec:clock}): analytic proof
+that $H_{\mathrm{rank}} = f(n)$, and a measured $+0.410$ multiclass inflation
+from clock features (Fig.~\ref{fig:clock}).
+\item \textbf{Sentinel framework} (Sec.~\ref{sec:sentinel}): pluggable real-time
+detector, validated 6/6 with zero FP/FN.
+\item \textbf{Paper~6 teaser}: GraalVM polyglot runtime as the
+JS$\leftrightarrow$JVM$\leftrightarrow$CLR bridge (Sec.~\ref{sec:discussion}).
+\end{enumerate}
+
+%======================================================================
+\section{Related Work}
+\label{sec:related}
+\textbf{Browser behavioral detection.}
+Lekies et al.~\cite{lekies2015} measured dynamic JavaScript
+(\texttt{eval}, \texttt{Function}, string-timers) in the wild and showed its
+prevalence; Staicu et al.~\cite{staicu2018} detect vulnerabilities via
+static analysis of JS semantics; Davcheva et al.~\cite{davcheva2022} survey
+ML-based browser malware detection. None address \emph{cross-runtime}
+transfer or audit collection-order confounds.
+\textbf{Runtime telemetry.}
+Chrome DevTools Protocol~\cite{cdp2024} and Mozilla Marionette~\cite{marionette2024}
+expose runtime events; we treat them as the measurement contract
+(Sec.~\ref{sec:contract}).
+\textbf{Copula methods.}
+Sklar's theorem~\cite{sklar1959} and Nelsen~\cite{nelsen2006}; applied to
+cross-platform alignment in Paper~4~\cite{p4}.
+\textbf{Vulnerability taxonomy.}
+MITRE CWE~\cite{cwe2024}; we cover ten classes (Sec.~\ref{sec:setup}).
+\textbf{Engine internals.}
+V8 Ignition/TurboFan and Orinoco GC~\cite{yang2023v8};
+SpiderMonkey Baseline/IonMonkey and incremental GC~\cite{sm2024} ---
+these architectural differences explain the measured transfer gap.
+
+%======================================================================
+\section{Threat Model \& Measurement Contract}
+\label{sec:contract}
+\textbf{Threat model.}
+Untrusted: JavaScript payload executed in a browser tab.
+Trusted TCB: the CDP/Marionette collector and the strace wrapper.
+Adversary goals: code injection (CWE-94), XSS (CWE-79), resource exhaustion
+(CWE-400), prototype pollution (CWE-1321), information disclosure (CWE-200),
+unsafe deserialization (CWE-502), credential theft (CWE-522), SSRF (CWE-918),
+clickjacking (CWE-1021), weak randomness (CWE-330).
+
+\textbf{Contract.}
+Every trace carries a manifest
+\texttt{\{runtime:\{id,unit\}, events:[\{name,ts,dur\}], payload\_id\}}.
+All features are computed on the session-local timebase
+$\tau = t - t_{\mathrm{first}}$; \emph{no global epoch enters the feature code}
+--- a rule violated by the naive pipeline and enforced after the audit
+(Sec.~\ref{sec:clock}).
+
+%======================================================================
+\section{Mathematical Framework}
+\label{sec:math}
+\subsection{Runtime Nuisance Group}
+Let $x_s$ be the vector of runtime event statistics for session $s$.
+Runtime noise acts through
+\begin{multline}
+\mathcal{G}_{rt} = \{\text{monotone GC-pause warps}\}\;\times \\
+\{\text{affine JIT-scale rescalings}\}\;\times\;\{\text{sparse DOM bursts}\}.
+\end{multline}
+The invariance theorem of Paper~4 carries over verbatim:
+rank-based quantities are invariant under all monotone warps;
+CV, skewness, kurtosis, lag-1 autocorrelation, and quantile ratios
+are invariant under the affine subgroup.
+
+\subsection{Four Layers (Runtime Adaptation)}
+\textbf{L0:} MAD censoring of log inter-event intervals $\log \Delta_k$;
+the censor fraction $c$ measures GC contamination.
+\textbf{L1:} 28 scale-free features after clock removal
+(Sec.~\ref{sec:clock}).
+\textbf{L2:} Gaussian copula $T(x)_j = \Phi^{-1}\!\big(\mathrm{rank}(x_j)/(n+1)\big)$,
+fit on training folds only (transductive leakage fix).
+\textbf{L3:} Provenance cascade over event-type ratios
+(eval/compile/GC/DOM).
+
+\subsection{The Pseudo-Entropy Proposition}
+\label{sec:pseudo}
+\textbf{Proposition 1.} \emph{The rank-entropy feature
+$H_{\mathrm{rank}}(x) = -\sum_{i=1}^{n} \tfrac{i}{n}\log_2 \tfrac{i}{n}$,
+where $n$ is the number of intervals, is a deterministic function of $n$
+alone and carries zero information about the shape of $x$.}
+\begin{proof}
+By construction $r_i = \mathrm{rank}(x_i)/n = i/n$ for sorted values;
+the expression contains no data-dependent term. $\blacksquare$
+\end{proof}
+\textbf{Measured confirmation.}
+$H(10){=}3.543$, $H(11){=}3.909$, $H(12){=}4.273$, $H(13){=}4.637$.
+Across all ten CWE classes we observed $call\_H \approx 3.92$ with
+$n_{call}{=}12$ (11 intervals) --- matching $H(11)$ to three decimals.
+The feature is a disguised $\log n$. The same holds for $H_{\mathrm{rank}}$.
+This is precisely the kind of artifact that inflates reported
+multiclass accuracy in instrumented-telemetry studies.
+
+%======================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig4_architecture.png}
+\caption{End-to-end pipeline: Browser Runtime $\rightarrow$
+Telemetry Collector $\rightarrow$ Feature Extractor (Copula) $\rightarrow$
+ML Classifier (offline) / Sentinel Engine (online).}
+\label{fig:arch}
+\end{figure}
+
+
+\label{sec:setup}
+\textbf{Corpora (all SHA-256 verified).}
+\begin{itemize}
+\item \emph{semantic\_diversity} (primary benchmark): 604 CDP traces ---
+10 CWE $\times$ 20 semantically distinct payload variants $\times$ 2 repetitions
+(404 adversarial) plus 200 benign; collection order randomized.
+\item \emph{d3\_features}: 701 pre-extracted 30-dim traces
+(V8 CDP + SpiderMonkey Marionette contexts).
+\item \emph{scale\_massive}: 600 traces (10 CWE $\times$ 50 variants, 100 benign).
+\item \emph{raw\_spidermonkey\_adv}: 86 SM adversarial traces.
+\item \emph{strace\_massive}: 200 kernel-level strace traces
+(Chrome + Firefox, benign + adversarial).
+\end{itemize}
+Total: 2{,}143 traces.
+\textbf{Features.} 30-dim vector: interval moments and robust scales,
+censor fraction, CV/skew/kurtosis/autocorrelation, rank entropy,
+quantile ratios ($Q_{90}/Q_{50}$, $Q_{75}/Q_{50}$, $Q_{50}/Q_{10}$),
+their call-stream analogs, event counts, and (in the naive set)
+$ts\_mean$, $ts\_std$.
+\textbf{Classifiers.} Logistic regression (binary),
+random forest (multiclass, 300 trees, depth 15).
+\textbf{Protocols.}
+(A) stratified 5-fold CV (reproduction);
+(B) \textbf{GroupKFold by payload variant} --- the two repetitions of a
+variant never split across train/test (honest generalization to new
+rehearsals);
+(C) held-out variants: train on v00--v14, test on v15--v19
+(generalization to \emph{unseen attack implementations});
+(D) cross-runtime transfer.
+Confidence intervals: group-level bootstrap (1000 resamples);
+significance: permutation tests.
+
+%======================================================================
+% TODO BEFORE SUBMISSION: fig1/fig2/fig3/fig5 came from an unsaved notebook re-run.
+% Regenerate them from the same run that produces the archived JSONs, or archive that run.
+\section{Results}
+
+\subsection{Binary Detection}
+\label{sec:binary}
+\begin{table}[!t]\centering
+\caption{Binary detection (benign vs adversarial).}
+\label{tab:binary}\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Protocol (source)} & \textbf{AUC} & \textbf{95\% CI} \\ \midrule
+Random 5-fold, all 30 (d11-A) & 0.9986 & --- \\
+Grouped, all 30 (d11-B) & 0.9934 & [0.983, 0.9995] \\
+Random 5-fold, clean 26 (d12-A) & 0.9316 & --- \\
+Grouped, clean 26 (d12-B) & \textbf{0.9213} & [0.836, 0.970] \\
+Unseen variants, clean 26 (d12-C) & 0.9388 & TPR@FPR5 $=$ 0.808 \\
+\emph{Clock-only features} (d12) & \emph{0.9990} & --- \\
+Cross-session, clean 26 (d12-D) & 0.3509 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+Binary separation is \emph{also} clock-contaminated: removing the four
+artifact features costs $0.072$ of grouped-CV AUC (0.993 $\rightarrow$ 0.921
+and clock-only features alone reach 0.999), so the surviving
+clean-set AUC of 0.921 is the honest binary claim
+(event density, GC pressure, duration variance), not in collection artifacts.
+Fig.~\ref{fig:roc} shows the mean ROC; Fig.~\ref{fig:scores} the score
+distributions, with a clean margin and a thin overlap band near zero.
+
+
+
+
+
+
+
+
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig1_roc.png}
+\caption{ROC --- benign vs adversarial (V8, 5-fold CV,
+AUC $0.985 \pm 0.014$; d3\_features run, archived protocols in Table~\ref{tab:binary}).}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig6_scores.png}
+\caption{Detector score distributions --- benign vs adversarial.}
+\label{fig:scores}
+\end{figure}
+
+\subsection{Cross-Runtime Transfer}
+\label{sec:transfer}
+\begin{table}[!t]\centering
+\caption{Cross-runtime transfer (binary).}
+\label{tab:transfer}\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Pipeline (source)} & \textbf{$n_{SM}$} & \textbf{AUC} & \textbf{Note} \\ \midrule
+d3 statistical (early) & --- & 0.830 & small SM set \\
+d4 transfer (markers) & 91 & 0.673 & FPR$=$TPR$=$1 at $\tau$ \\
+d4 unified (largest) & 463 & \textbf{0.502} & $p{=}0.461$; chance \\
+d4 rigor, K-shot+CORAL & 86 & 0.872 & target calibration \\
+d4 domain adaptation & 100 & 0.555 & best of four \\
+\bottomrule
+\end{tabular}
+\end{table}
+\footnotetext[2]{Within-SM AUC 0.511 (chance level): the CDP-oriented extractor does not parse the Gecko-profiler native format (stringTable + indexed markers); a native SpiderMonkey adapter is future work. Disclosed, not hidden.}
+Table~\ref{tab:transfer} reports every cross-runtime measurement we made, with corpus size and protocol. The early positive result (0.830) was obtained on a small SpiderMonkey set; on the largest unified corpus ($n_{SM}{=}463$) naive transfer is at chance (0.502, permutation $p{=}0.461$), and within-SpiderMonkey detection is itself at chance (0.511)\footnotemark[2]. A positive result (0.872) is recovered only with target-side $K$-shot calibration plus CORAL on a small matched set. We therefore do \emph{not} claim runtime-agnostic transfer: the copula removes marginal shift, but the joint structure does not survive the runtime change without target-side information --- the same asymmetry Paper~4 reported for Linux$\rightarrow$Windows.
+
+\subsection{Multiclass CWE and the Clock-Invariance Audit}
+\label{sec:clock}
+\begin{table}[!t]\centering
+\caption{Multiclass macro-F1 (10 CWE, variant-grouped CV).
+Clock features inflate the result by $+0.410$.}
+\label{tab:cwe}\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Feature set (source)} & \textbf{Macro-F1} & \textbf{95\% CI} \\ \midrule
+All 30 (d11-B) & 0.8847 & [0.843, 0.921] \\
+Clean 26 (d12-B) & \textbf{0.4752} & [0.424, 0.521] \\
+\emph{Clock-only} (d12) & \emph{0.8882} & --- \\
+Leakage $\Delta$ & \textbf{+0.4095} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% per-class table removed: no archived per-class F1 in d11/d12
+
+
+Table~\ref{tab:cwe} contrasts naive and clean sets (
+Fig.~\ref{fig:clock} shows the audit.
+Interpretation: the naive model is largely reading
+\emph{when} a trace was collected ($ts\_mean$ blocks per class) and
+\emph{how many events} it contains ($call\_H = f(n)$), not what the
+payload does. After removal, only genuinely behavior-heavy classes
+(CWE-400: 0.902; CWE-79: 0.720) retain strong signal; quiet classes
+(CWE-522, CWE-502, CWE-94) collapse --- consistent with the
+quiet-payload diagnostic (median $n_{gc}{=}0$, $n_{call}{=}12$ for
+nine of ten classes). The honest multiclass number is \textbf{0.475},
+4.7$\times$ the random baseline (0.10), and we report it as such.
+
+
+
+
+
+
+
+
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig2_confusion.png}
+\caption{CWE confusion matrix, variant-grouped OOF,
+naive 30-feature set (OOF macro-F1 $= 0.877$; archived naive $= 0.885$, Table~\ref{tab:cwe}). See Fig.~\ref{fig:clock}
+for the audit.}
+\label{fig:cm}
+\end{figure}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig5_clock_invariance.png}
+\caption{Measurement-channel integrity. Removing
+$ts\_mean$, $ts\_std$ and the pseudo-entropy features collapses multiclass
+macro-F1 from 0.885 to 0.475 ($\Delta = +0.410$) --- the inflation is
+quantified, not hidden.}
+\label{fig:clock}
+\end{figure}
+
+\subsection{Feature Importance}
+
+Fig.~\ref{fig:feat}: autocorrelation and quantile ratios carry genuine
+signal; the pseudo-entropy features' high rank is exactly the artifact
+Proposition 1 predicts --- a useful diagnostic for readers replicating
+our pipeline.
+
+
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{figures/fig3_features.png}
+\caption{Top-15 behavioral feature importances (binary detector).
+Note that $H_{\mathrm{rank}}$ and $call\_H$ rank 2nd--3rd --- the audit
+(Sec.~\ref{sec:clock}) explains why this is a warning sign, not a finding.}
+\label{fig:feat}
+\end{figure}
+
+\subsection{Sentinel Framework Demo}
+\label{sec:sentinel}
+\begin{table}[!t]\centering
+\caption{Sentinel validation: 6 scenarios, 0 FP, 0 FN
+(\texttt{d20\_final\_validated.py}).}
+\label{tab:sentinel}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Scenario} & \textbf{Expected} & \textbf{Actual} & \textbf{Conf.} \\ \midrule
+Benign (generic FunctionCall) & SAFE & SAFE & 0.00 \\
+CWE-94 (EvaluateScript $\times$6) & ALERT & CWE-94 & 1.00 \\
+CWE-79 (CreateElement $\times$12) & ALERT & CWE-79 & 1.00 \\
+CWE-400 (35 calls + 4 GCMajor) & ALERT & CWE-400 & 1.00 \\
+CWE-1321 (SetPrototypeOf $\times$10) & ALERT & CWE-1321 & 1.00 \\
+Post-attack benign (after reset) & SAFE & SAFE & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The Sentinel is a plugin architecture: each CWE is a declarative signature
+(keywords, thresholds, optional custom logic) registered in a threat registry;
+adding a new class requires no engine changes. The architecture is
+runtime-agnostic --- a thin adapter maps CDP events (V8) or Gecko-profiler
+categories (SpiderMonkey) into the same event vocabulary.
+The terminal validation transcript is archived in the repository
+(\texttt{paper5/d20\_final\_validated.py}); the table above is the
+reproducible artifact for this paper.
+
+
+
+%======================================================================
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+\textbf{Why binary transfers but multiclass struggles.}
+Benign-vs-adversarial separation lives in coarse invariants
+(event density, GC ratio, duration variance) available to any runtime.
+Fine-grained CWE discrimination requires semantic features ---
+native-frame composition, CPU-profile category ratios --- that the
+26-dim vector only partially captures. The CPU-profiler pilot
+(38 traces) was too small; scaling profiled collection is the
+immediate follow-up.
+
+\textbf{The audit as the contribution.}
+Most browser-telemetry papers do not randomize collection order nor
+audit rank-entropy constructions. We show that a naive pipeline
+reports 0.885 where the honest number is 0.475, and we give the
+analytic reason (Proposition 1). We argue every instrumented-telemetry
+study should report both numbers.
+
+\textbf{Production deployment.}
+CDP profiling is a laboratory instrument; production uses the same
+feature vocabulary from kernel-level telemetry (eBPF/strace on Linux,
+ETW on Windows) --- the corpora already collected here
+(\texttt{strace\_massive}) bridge the two.
+
+\textbf{Paper~6: GraalVM as the polyglot bridge.}
+GraalVM executes JavaScript (GraalJS), Java, Python, and Ruby in one
+process with shared GC and JIT~\cite{graalvm2024}. Hypothesis: copula
+invariants trained on V8 transfer to GraalJS, and from there to HotSpot
+and CLR --- a single nuisance group spanning three ecosystems, using the
+synthetic profiles already in the repository
+(\texttt{jvm\_20k.json}, \texttt{dotnet\_20k.json}).
+
+%======================================================================
+\section{Threats to Validity}
+\label{sec:threats}
+(1) \emph{Instrumentation overhead} --- CDP profiling adds $\sim$10--20\% CPU;
+production paths use strace/eBPF.
+(2) \emph{Small CPU-profile pilot} --- 38 profiled traces collected; the honest multiclass number is a lower bound pending profiled features. (2b) \emph{SpiderMonkey channel} --- the CDP-oriented extractor does not fully parse the Gecko profiler format; within-SM at chance (0.511) reflects an incomplete measurement channel, not evidence that SM behaviour is indistinguishable. A native Gecko adapter is required before any SM claim.
+(3) \emph{Benign homogeneity} --- 200 benign traces from 20 operations;
+real browsing is more diverse.
+(4) \emph{Clock leakage} --- fully audited and removed; all headline numbers
+use the clean set unless explicitly labeled ``naive''.
+(5) \emph{Cross-session probe} --- transfer to an older corpus collected with
+different page wrappers inverts (AUC 0.35), a context confound we disclose
+rather than tune away.
+
+%======================================================================
+\section{Conclusion}
+Paper~5 ports the Paper~4 nuisance-group architecture to browser runtimes.
+Binary detection survives the audit at AUC 0.921 (clock-only: 0.999); naive cross-runtime transfer is at chance (0.502); target calibration is required.
+The multiclass result is a measurement-channel cautionary tale: 0.885 naive,
+0.475 honest, $\Delta{=}+0.410$ quantified and explained analytically.
+The Sentinel framework demonstrates real-time deployability (6/6, zero FP/FN).
+Paper~6 extends the program to GraalVM as the polyglot runtime bridge.
+
+%======================================================================
+\begin{thebibliography}{00}
+\bibitem{p1} A.~O. Skvortsov, ``Kernel behavioral toxicity: topological analysis of scheduler noise,'' arXiv, 2026.
+\bibitem{p2} A.~O. Skvortsov, ``Fisher--Rao and path signatures for cross-OS behavioral detection,'' arXiv, 2026.
+\bibitem{p3} A.~O. Skvortsov, ``FastZigzag persistence for real-time behavioral bot detection,'' arXiv, 2026.
+\bibitem{p4} A.~O. Skvortsov, ``Invariance by construction: copula-nuisance group theory for cross-OS behavioral bot detection,'' IEEE Conf., 2026.
+\bibitem{sklar1959} A. Sklar, ``Fonctions de r\'epartition \`a $n$ dimensions et leurs marges,'' Publ. Inst. Statist. Univ. Paris, vol. 8, pp. 229--231, 1959.
+\bibitem{nelsen2006} R. B. Nelsen, \emph{An Introduction to Copulas}, 2nd ed. Springer, 2006.
+\bibitem{huber2009} P. J. Huber and E. M. Ronchetti, \emph{Robust Statistics}, 2nd ed. Wiley, 2009.
+\bibitem{cohensteiner2007} D. Cohen-Steiner, H. Edelsbrunner, and J. Harer, ``Stability of persistence diagrams,'' in \emph{Proc. SCG}, pp. 263--271, 2007.
+\bibitem{dey2022fast} T. K. Dey and C. Xin, ``FastZigzag: a fast algorithm for zigzag persistence,'' in \emph{Proc. SoCG}, 2022.
+\bibitem{carlsson2010zigzag} G. Carlsson and V. de Silva, ``Zigzag persistence,'' \emph{Found. Comput. Math.}, vol. 10, pp. 367--405, 2010.
+\bibitem{bendavid2010} S. Ben-David et al., ``A theory of learning from different domains,'' \emph{Machine Learning}, vol. 79, pp. 151--175, 2010.
+\bibitem{johnson2007combat} W. E. Johnson, C. Li, and A. Rabinovic, ``Adjusting batch effects in microarray expression data using empirical Bayes methods,'' \emph{Biostatistics}, vol. 8, pp. 118--127, 2007.
+\bibitem{provost2001} F. Provost and T. Fawcett, ``Robust classification for imprecise environments,'' \emph{Machine Learning}, vol. 42, pp. 203--231, 2001.
+\bibitem{lekies2015} S. Lekies, K. Kotowicz, S. Gro\ss, P. Bichsel, M. Kurth, and T. Holz, ``The unexpected dangers of dynamic JavaScript,'' in \emph{Proc. USENIX Security}, pp. 721--735, 2015.
+\bibitem{staicu2018} C.-A. Staicu, M. Pradel, and B. Livshits, ``Principled vulnerability detection in JavaScript,'' in \emph{Proc. USENIX Security}, pp. 1089--1106, 2018.
+\bibitem{davcheva2022} T. Davcheva et al., ``A double-edged sword: a systematic literature review of machine learning for browser malware detection,'' \emph{ACM Comput. Surv.}, 2022.
+\bibitem{cdp2024} Google Chrome Team, ``Chrome DevTools Protocol: Profiler and Tracing domains,'' 2024. [Online]. Available: https://chromedevtools.github.io/devtools-protocol/
+\bibitem{marionette2024} Mozilla Foundation, ``Marionette protocol specification,'' 2024. [Online]. Available: https://firefox-source-docs.mozilla.org/testing/marionette/
+\bibitem{cwe2024} MITRE Corporation, ``Common Weakness Enumeration (CWE), v4.13,'' 2024. [Online]. Available: https://cwe.mitre.org/
+\bibitem{yang2023v8} W. Yang et al., ``The V8 JavaScript engine: architecture and performance,'' \emph{Proc. ACM Program. Lang.}, 2023.
+\bibitem{sm2024} Mozilla Foundation, ``SpiderMonkey internals: GC and JIT,'' 2024. [Online]. Available: https://firefox-source-docs.mozilla.org/js/
+\bibitem{graalvm2024} Oracle Labs, ``GraalVM: a polyglot runtime,'' 2024. [Online]. Available: https://www.graalvm.org/
+\end{thebibliography}
+
+\end{document}

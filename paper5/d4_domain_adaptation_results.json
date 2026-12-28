@@ -1,0 +1,28 @@
+{
+  "methods": {
+    "naive": {
+      "auc": 0.555,
+      "accuracy": 0.5
+    },
+    "copula": {
+      "auc": 0.4602,
+      "accuracy": 0.5
+    },
+    "kshot": {
+      "auc": 0.555,
+      "accuracy": 0.53,
+      "k": 10
+    },
+    "invariant": {
+      "auc": 0.5354,
+      "accuracy": 0.5
+    }
+  },
+  "best_method": "Naive",
+  "best_auc": 0.555,
+  "dataset": {
+    "v8_traces": 100,
+    "sm_traces": 100,
+    "scale_ratio": 53.78098536124666
+  }
+}

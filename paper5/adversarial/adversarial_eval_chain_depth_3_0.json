@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_eval_chain_depth_3_0",
+  "preset": "eval_chain_depth_3",
+  "description": "Nested eval() calls (depth 3)",
+  "category": "obfuscation",
+  "payload": "eval(\"eval(\\\"eval(\\\\\\\"console.log(1)\\\\\\\")\\\")\")",
+  "payload_hash": "7d4299d83b42b71c76ee5e761172cb09bb1e7451fc576e041324bfebd07ac81e",
+  "generated_at": "2026-12-27T05:13:26.212806+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

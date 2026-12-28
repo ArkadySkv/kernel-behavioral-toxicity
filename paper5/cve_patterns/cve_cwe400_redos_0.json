@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe400_redos_0",
+  "preset": "cwe400_redos",
+  "cwe": "CWE-400",
+  "cve_refs": [
+    "CVE-2022-0778",
+    "CVE-2023-2461"
+  ],
+  "description": "ReDoS / resource exhaustion (bounded)",
+  "category": "cve_pattern",
+  "payload": "try{/(a+)+$/.test(\"aaaaaaaaaaaaaaaaaaaa!\")}catch(e){};var s=0;for(var i=0;i<2e5;i++){s+=Math.sqrt(i)};s",
+  "payload_hash": "01da6fd8f37f3751747238a02338f7f74ab9ddcf29d40f8900aab57abb8c7479",
+  "generated_at": "2026-12-27T07:25:33.851773+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

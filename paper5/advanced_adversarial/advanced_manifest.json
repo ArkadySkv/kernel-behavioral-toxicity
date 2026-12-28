@@ -1,0 +1,13 @@
+{
+  "n_traces": 36,
+  "n_presets": 12,
+  "categories": [
+    "anti_detection",
+    "dom_injection",
+    "credential_theft",
+    "c2_communication",
+    "session_hijack",
+    "timing_mimicry"
+  ],
+  "generated_at": "2026-12-27T06:55:58.265109+00:00"
+}

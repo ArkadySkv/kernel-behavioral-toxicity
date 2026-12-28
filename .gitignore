@@ -76,3 +76,46 @@ docs/*.log
 # OS
 .DS_Store
 Thumbs.db
+# sensitive: real browser profiles (cookies/logins/history) - never commit
+data/strace_traces/chrome_profile_*/
+data/strace_traces/firefox_profile_*/
+# large raw corpora -> Zenodo dataset, not git
+data/raw_linux/
+data/raw_linux_backup/
+data/raw_win/
+data/strace_traces/
+data/strace_massive/
+data/scale_massive/
+data/scale_v8/
+data/scale_sm_profiles/
+data/scale_pages/
+data/raw_sm_profiles/
+data/raw_sm2_profiles/
+data/raw_spidermonkey/
+data/raw_spidermonkey_adv/
+data/raw_v8/
+data/raw_v8_aboutblank/
+data/raw_v8_adv_realpage/
+data/raw_v8_advanced/
+data/raw_v8_adversarial/
+data/raw_v8_cve/
+data/raw_v8_pair/
+data/raw_synthetic/
+data/semantic_diversity/pages/
+data/semantic_diversity/traces/
+data/d13_profiler/
+data/d14_pilot/
+data/firefox_marionette_traces/
+data/firefox_profiler_traces/
+data/kernel_level_traces/
+data/sm_adv_pages/
+data/sm_benign_pages/
+data/sm_devtools/
+data/sm_playwright/
+*.parquet
+__pycache__/
+*.pyc
+rust/target/
+*.bak
+*.bak_*
+stats.txt

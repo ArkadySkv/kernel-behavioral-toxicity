@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe330_weak_rand_0",
+  "preset": "cwe330_weak_rand",
+  "cwe": "CWE-330",
+  "cve_refs": [
+    "CVE-2022-24450",
+    "CVE-2023-1234"
+  ],
+  "description": "Predictable token generation (timestamp-modulo)",
+  "category": "cve_pattern",
+  "payload": "var a=[];for(var i=0;i<50;i++){a.push(Date.now()%97)};a.length",
+  "payload_hash": "c1661b7883010e0dd6ca723c54b8f707521783fe65f6f7bfa89fcd24a7f07861",
+  "generated_at": "2026-12-27T07:25:33.852143+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

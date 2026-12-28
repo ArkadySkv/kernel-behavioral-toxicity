@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_crypto_miner_1",
+  "preset": "crypto_miner",
+  "description": "Cryptojacking pattern (high CPU)",
+  "category": "miner",
+  "payload": "while(true){for(let i=0;i<1e6;i++)Math.sqrt(i)}",
+  "payload_hash": "54dee300109891c36fdfa919e4ce325ea772b2a0366f7e51db6ea41fc905a5ab",
+  "generated_at": "2026-12-27T05:13:26.213294+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_hex_encoding_1",
+  "preset": "hex_encoding",
+  "description": "Hex-encoded function calls",
+  "category": "obfuscation",
+  "payload": "var f=String.fromCharCode(101,118,97,108);f(\"console.log(1)\")",
+  "payload_hash": "bbe67d437fcf58a3a88b374eefb5a99a4236933600f0f6f4af6d555a8f6384e4",
+  "generated_at": "2026-12-27T05:13:26.213045+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

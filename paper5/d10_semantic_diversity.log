@@ -1,0 +1,139 @@
+nohup: ignoring input
+================================================================================
+Paper 5 D10: Semantic Diversity Pipeline
+================================================================================
+
+[Phase 1] Generating HTML pages...
+  Generated 604 HTML pages
+    Benign: 200
+    Adversarial: 404
+
+[Phase 2] Collecting traces...
+  Total traces to collect: 604
+  Estimated time: ~125 minutes
+  Progress: 20/604 collected (20 valid)
+  Progress: 40/604 collected (40 valid)
+  Progress: 60/604 collected (60 valid)
+  Progress: 80/604 collected (80 valid)
+  Progress: 100/604 collected (100 valid)
+  Progress: 120/604 collected (120 valid)
+  Progress: 140/604 collected (140 valid)
+  Progress: 160/604 collected (160 valid)
+  Progress: 180/604 collected (180 valid)
+  Progress: 200/604 collected (200 valid)
+  Progress: 220/604 collected (220 valid)
+  Progress: 240/604 collected (240 valid)
+  Progress: 260/604 collected (260 valid)
+  Progress: 280/604 collected (280 valid)
+  Progress: 300/604 collected (300 valid)
+  Progress: 320/604 collected (320 valid)
+  Progress: 340/604 collected (340 valid)
+  Progress: 360/604 collected (360 valid)
+  Progress: 380/604 collected (380 valid)
+  Progress: 400/604 collected (400 valid)
+  Progress: 420/604 collected (420 valid)
+  Progress: 440/604 collected (440 valid)
+  Progress: 460/604 collected (460 valid)
+  Progress: 480/604 collected (480 valid)
+  Progress: 500/604 collected (500 valid)
+  Progress: 520/604 collected (520 valid)
+  Progress: 540/604 collected (540 valid)
+  Progress: 560/604 collected (560 valid)
+  Progress: 580/604 collected (580 valid)
+  Progress: 600/604 collected (600 valid)
+
+  Collection complete: 604/604 valid traces
+
+[Phase 3] Analysis...
+  Total valid traces: 604
+  Benign: 200, Adversarial: 404
+
+======================================================================
+BINARY DETECTION (Benign vs Adversarial)
+======================================================================
+  Fold 1: AUC=0.9991
+  Fold 2: AUC=0.9988
+  Fold 3: AUC=0.9966
+  Fold 4: AUC=0.9985
+  Fold 5: AUC=1.0000
+
+  Binary CV AUC: 0.9986 ± 0.0011
+
+======================================================================
+MULTICLASS CWE CLASSIFICATION
+======================================================================
+
+  Adversarial traces: 404
+  CWE classes: 10
+    CWE-1021 (Clickjacking / UI Redressing): 40 traces
+    CWE-1321 (Prototype Pollution): 40 traces
+    CWE-200 (Information Disclosure): 40 traces
+    CWE-330 (Weak Randomness / Insufficient Entropy): 42 traces
+    CWE-400 (Resource Exhaustion): 40 traces
+    CWE-502 (Deserialization / Unsafe Parsing): 42 traces
+    CWE-522 (Credential Theft): 40 traces
+    CWE-79 (Cross-Site Scripting (XSS)): 40 traces
+    CWE-918 (Server-Side Request Forgery): 40 traces
+    CWE-94 (Code Injection): 40 traces
+  Fold 1: macro-F1=0.9244, AUC=0.9896
+  Fold 2: macro-F1=0.8877, AUC=0.9813
+  Fold 3: macro-F1=0.8368, AUC=0.9939
+  Fold 4: macro-F1=0.8997, AUC=0.9914
+  Fold 5: macro-F1=0.9195, AUC=0.9962
+
+  Multiclass macro-F1: 0.8936 ± 0.0314
+  Multiclass macro-AUC: 0.9905 ± 0.0051
+
+  Classification Report (full data):
+                                                  precision    recall  f1-score   support
+
+         CWE-1021 (Clickjacking / UI Redressing)       1.00      1.00      1.00        40
+                  CWE-1321 (Prototype Pollution)       1.00      1.00      1.00        40
+                CWE-200 (Information Disclosure)       1.00      1.00      1.00        40
+CWE-330 (Weak Randomness / Insufficient Entropy)       1.00      1.00      1.00        42
+                   CWE-400 (Resource Exhaustion)       1.00      1.00      1.00        40
+      CWE-502 (Deserialization / Unsafe Parsing)       1.00      1.00      1.00        42
+                      CWE-522 (Credential Theft)       1.00      1.00      1.00        40
+             CWE-79 (Cross-Site Scripting (XSS))       1.00      1.00      1.00        40
+           CWE-918 (Server-Side Request Forgery)       1.00      1.00      1.00        40
+                         CWE-94 (Code Injection)       1.00      1.00      1.00        40
+
+                                        accuracy                           1.00       404
+                                       macro avg       1.00      1.00      1.00       404
+                                    weighted avg       1.00      1.00      1.00       404
+
+  Confusion Matrix (rows=true, cols=predicted):
+                  CWE-1021  CWE-1321   CWE-200   CWE-330   CWE-400   CWE-502   CWE-522    CWE-79   CWE-918    CWE-94
+        CWE-1021        40         0         0         0         0         0         0         0         0         0
+        CWE-1321         0        40         0         0         0         0         0         0         0         0
+         CWE-200         0         0        40         0         0         0         0         0         0         0
+         CWE-330         0         0         0        42         0         0         0         0         0         0
+         CWE-400         0         0         0         0        40         0         0         0         0         0
+         CWE-502         0         0         0         0         0        42         0         0         0         0
+         CWE-522         0         0         0         0         0         0        40         0         0         0
+          CWE-79         0         0         0         0         0         0         0        40         0         0
+         CWE-918         0         0         0         0         0         0         0         0        40         0
+          CWE-94         0         0         0         0         0         0         0         0         0        40
+
+  Top 10 Feature Importances:
+    1. ts_mean             : 0.2485
+    2. ts_std              : 0.1814
+    3. n_events            : 0.0613
+    4. call_q75_q50        : 0.0526
+    5. call_autocorr       : 0.0495
+    6. interval_p95        : 0.0442
+    7. H_rank              : 0.0329
+    8. call_H              : 0.0262
+    9. call_cv             : 0.0246
+    10. autocorr            : 0.0242
+
+✓ Results saved to data/semantic_diversity/d10_results.json
+
+================================================================================
+SUMMARY
+================================================================================
+  Total traces: 604
+  Binary detection AUC: 0.9986 ± 0.0011
+  Multiclass macro-F1: 0.8936 ± 0.0314
+  Multiclass macro-AUC: 0.9905 ± 0.0051
+================================================================================

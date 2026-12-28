@@ -1,0 +1,21 @@
+{
+  "n_traces": 583,
+  "n_categories": 6,
+  "categories": {
+    "code_exec": 110,
+    "data_exfil": 117,
+    "obfuscation": 17,
+    "persistence": 17,
+    "protocol_abuse": 265,
+    "resource_abuse": 57
+  },
+  "cv_macro_f1_mean": 0.5142320208380933,
+  "cv_macro_f1_std": 0.07558370830297821,
+  "cv_macro_f1_folds": [
+    0.526144093578223,
+    0.3789750114177595,
+    0.559869198568889,
+    0.6032163742690059,
+    0.5029554263565892
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe502_deser_0",
+  "preset": "cwe502_deser",
+  "cwe": "CWE-502",
+  "cve_refs": [
+    "CVE-2022-3602",
+    "CVE-2023-38545"
+  ],
+  "description": "Bounded deserialization of hostile JSON structure",
+  "category": "cve_pattern",
+  "payload": "var s=\"{\\\"a\\\":\"+ \"[\" + \"1,\".repeat(200) + \"1]}\";try{JSON.parse(s)}catch(e){null}",
+  "payload_hash": "f5557a5a16547500300fb3be6566fbaaa6c0ee00304e1ee5746866fff3dee514",
+  "generated_at": "2026-12-27T07:25:33.852209+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

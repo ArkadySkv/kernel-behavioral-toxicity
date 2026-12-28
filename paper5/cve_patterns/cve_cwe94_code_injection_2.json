@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe94_code_injection_2",
+  "preset": "cwe94_code_injection",
+  "cwe": "CWE-94",
+  "cve_refs": [
+    "CVE-2022-2294",
+    "CVE-2023-2033"
+  ],
+  "description": "Code injection via Function constructor / eval chains",
+  "category": "cve_pattern",
+  "payload": "new Function(\"return 1+1\")();eval(\"1+1\");Function(\"eval(\\\"1+1\\\")\")()",
+  "payload_hash": "8dbf2262b081b71882f2678648eb61a34b28ef16221d1f57a7fb617a0c72c6cb",
+  "generated_at": "2026-12-27T07:25:33.851553+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

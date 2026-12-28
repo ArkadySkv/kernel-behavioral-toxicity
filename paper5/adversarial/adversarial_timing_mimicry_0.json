@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_timing_mimicry_0",
+  "preset": "timing_mimicry",
+  "description": "Human-like timing with jitter",
+  "category": "mimicry",
+  "payload": "function delay(ms){return new Promise(r=>setTimeout(r,ms+Math.random()*200))}async function f(){await delay(500);console.log(\"a\");await delay(800);console.log(\"b\")}",
+  "payload_hash": "c9038fba4ed98981f033f9f198a72e9cefe6cc4d1a7bdd846887123ef6c0887f",
+  "generated_at": "2026-12-27T05:13:26.213355+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

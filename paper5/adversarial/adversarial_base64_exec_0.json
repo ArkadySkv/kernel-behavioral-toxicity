@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_base64_exec_0",
+  "preset": "base64_exec",
+  "description": "Base64-encoded execution",
+  "category": "obfuscation",
+  "payload": "var code=atob(\"Y29uc29sZS5sb2coMSk=\");eval(code)",
+  "payload_hash": "7a13c49f5a3ac2c100eef84bea50ae6b6199d7006e561838781df7e1467eb16f",
+  "generated_at": "2026-12-27T05:13:26.213107+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

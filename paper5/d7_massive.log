@@ -1,0 +1,19 @@
+nohup: ignoring input
+================================================================================
+PAPER 5 D7: MASSIVE SCALE COLLECTION
+================================================================================
+Target: 50 traces/class × 10 classes = 500 adversarial
+        + 100 benign traces
+        = 600 total traces
+Workers: 24 (all CPU cores)
+Output: data/scale_massive
+
+Traces to collect: 600 (skipping already collected)
+
+Starting 24 parallel workers...
+
+================================================================================
+SUMMARY: Collected 600 traces in 740.2s (12.3min)
+Average: 1.23s per trace
+Output: data/scale_massive
+================================================================================

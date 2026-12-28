@@ -1,0 +1,21 @@
+{
+  "cv": {
+    "AUC_mean": 1.0,
+    "AUC_std": 0.0,
+    "TPR_optimal_mean": 1.0,
+    "TPR_optimal_std": 0.0,
+    "FPR_optimal_mean": 0.0,
+    "FPR_optimal_std": 0.0
+  },
+  "final": {
+    "AUC": 1.0,
+    "optimal_threshold": 1.0,
+    "TPR_at_optimal": 1.0,
+    "FPR_at_optimal": 0.0,
+    "benign_score_mean": 0.0011119028011070202,
+    "adversarial_score_mean": 1.0
+  },
+  "n_benign": 10,
+  "n_adversarial": 20,
+  "n_total": 30
+}

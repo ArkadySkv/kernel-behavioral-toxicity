@@ -1,0 +1,22 @@
+{
+  "binary_cv_auc": [
+    1.0,
+    0.0
+  ],
+  "per_cwe_auc": {
+    "CWE-1021": 1.0,
+    "CWE-1321": 1.0,
+    "CWE-200": 1.0,
+    "CWE-330": 1.0,
+    "CWE-400": 1.0,
+    "CWE-502": 1.0,
+    "CWE-522": 1.0,
+    "CWE-79": 1.0,
+    "CWE-918": 1.0,
+    "CWE-94": 1.0
+  },
+  "multiclass_macro_f1": 0.4364285714285714,
+  "n_traces": 96,
+  "n_skipped_empty": 5,
+  "n_cwe_classes": 10
+}

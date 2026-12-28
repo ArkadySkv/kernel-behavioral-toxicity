@@ -1,0 +1,14 @@
+{
+  "v8_internal": {
+    "accuracy": 1.0,
+    "auc": 1.0
+  },
+  "cross_runtime": {
+    "accuracy": 0.5,
+    "auc": 0.555
+  },
+  "n_v8": 100,
+  "n_sm": 100,
+  "n_benign": 100,
+  "n_adversarial": 100
+}

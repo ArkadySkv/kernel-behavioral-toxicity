@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_webdriver_hide_1",
+  "preset": "webdriver_hide",
+  "description": "Hide webdriver flag",
+  "category": "anti_detection",
+  "payload": "Object.defineProperty(navigator,\"webdriver\",{get:function(){return false}})",
+  "payload_hash": "03488b6753c8523033902a6a416ffd25151c80aa3a98dccc0404e4ac7b87d6f5",
+  "generated_at": "2026-12-27T06:55:58.265046+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

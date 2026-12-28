@@ -1,0 +1,11 @@
+{
+  "trace_id": "advanced_human_like_browsing_0",
+  "preset": "human_like_browsing",
+  "description": "Simulate human browsing with realistic timing",
+  "category": "timing_mimicry",
+  "payload": "\n            (async function() {\n                function delay(ms) { return new Promise(r => setTimeout(r, ms + Math.random()*500)); }\n                async function browse() {\n                    await delay(2000);\n                    document.querySelectorAll(\"a\").forEach(a => { if(Math.random()>0.7) a.click(); });\n                    await delay(3000);\n                    window.scrollTo(0, document.body.scrollHeight);\n                    await delay(1500);\n                }\n                await browse();\n            })()\n        ",
+  "payload_hash": "d438f18c91f03ab78959ddc666544396f2cf89bce1406b879e729e2d9a924a06",
+  "generated_at": "2026-12-27T06:55:58.264865+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

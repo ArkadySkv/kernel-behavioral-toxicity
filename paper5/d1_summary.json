@@ -1,0 +1,106 @@
+{
+  "chrome_real": [
+    {
+      "session_id": "fail_0",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_1",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_2",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_3",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_4",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_5",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_6",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_7",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_8",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_9",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_10",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_11",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_12",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_13",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_14",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_15",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_16",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_17",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_18",
+      "censor_fraction": -1.0
+    },
+    {
+      "session_id": "fail_19",
+      "censor_fraction": -1.0
+    }
+  ],
+  "synthetic": {
+    "spidermonkey_firefox": {
+      "n_sessions": 20000,
+      "n_features": 20,
+      "file": "data/raw_synthetic/spidermonkey_firefox_20k.json",
+      "size_mb": 0.001335
+    },
+    "jvm": {
+      "n_sessions": 20000,
+      "n_features": 20,
+      "file": "data/raw_synthetic/jvm_20k.json",
+      "size_mb": 0.001304
+    },
+    "dotnet": {
+      "n_sessions": 20000,
+      "n_features": 20,
+      "file": "data/raw_synthetic/dotnet_20k.json",
+      "size_mb": 0.001293
+    }
+  },
+  "timestamp": "2026-12-27T05:08:53.619040+00:00",
+  "total_time_s": 3.171057939529419
+}

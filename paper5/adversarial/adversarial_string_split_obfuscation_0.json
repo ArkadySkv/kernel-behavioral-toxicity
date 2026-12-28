@@ -1,0 +1,11 @@
+{
+  "trace_id": "adversarial_string_split_obfuscation_0",
+  "preset": "string_split_obfuscation",
+  "description": "String splitting to hide keywords",
+  "category": "obfuscation",
+  "payload": "var a=\"ev\";var b=\"al\";var c=a+b;window[c](\"console.log(1)\")",
+  "payload_hash": "fe1dd856cccb0492986a0db161558299510d28b20415f79cfb190155c0bf80fb",
+  "generated_at": "2026-12-27T05:13:26.212971+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

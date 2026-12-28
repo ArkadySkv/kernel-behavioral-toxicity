@@ -1,0 +1,43 @@
+nohup: ignoring input
+  V8 benign 0 21
+  V8 benign 1 25
+  V8 benign 2 25
+  V8 benign 3 25
+  V8 benign 4 25
+  V8 benign 5 25
+  V8 benign 6 25
+  V8 benign 7 25
+  V8 benign 8 25
+  V8 benign 9 25
+  V8 benign 10 25
+  V8 benign 11 25
+  V8 benign 12 25
+  V8 benign 13 25
+  V8 benign 14 25
+  V8 benign 15 25
+  V8 benign 16 25
+  V8 benign 17 25
+  V8 benign 18 25
+  V8 benign 19 25
+  V8 adv 0 33
+  V8 adv 1 33
+  V8 adv 2 341
+  V8 adv 3 317
+  V8 adv 4 37
+  V8 adv 5 37
+  V8 adv 6 33
+  V8 adv 7 33
+  V8 adv 8 33
+  V8 adv 9 33
+  V8 adv 10 33
+  V8 adv 11 33
+  V8 adv 12 29
+  V8 adv 13 33
+  V8 adv 14 35
+  V8 adv 15 35
+  V8 adv 16 33
+  V8 adv 17 33
+  V8 adv 18 41
+  V8 adv 19 41
+V8 pair n=40 (ben=20,adv=20); SM pair n=0 (ben=0,adv=0)
+missing pairs; run --v8 and --sm

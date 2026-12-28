@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe200_enum_0",
+  "preset": "cwe200_enum",
+  "cwe": "CWE-200",
+  "cve_refs": [
+    "CVE-2022-3245",
+    "CVE-2023-5161"
+  ],
+  "description": "Sensitive storage/cookie enumeration",
+  "category": "cve_pattern",
+  "payload": "try{Object.keys(localStorage)}catch(e){[]};try{Object.keys(sessionStorage)}catch(e){[]};try{document.cookie}catch(e){\"\"}",
+  "payload_hash": "8895e827694020c6ce5a21cad62d4a8ded2c0ed998770b917f87b5596fef90d3",
+  "generated_at": "2026-12-27T07:25:33.852076+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}

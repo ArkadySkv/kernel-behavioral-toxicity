@@ -1,0 +1,49 @@
+nohup: ignoring input
+  SM benign 0 46431
+  SM benign 1 46354
+  SM benign 2 46411
+  SM benign 3 46078
+  SM benign 4 46081
+  SM benign 5 46335
+  SM benign 6 46127
+  SM benign 7 46008
+  SM benign 8 46731
+  SM benign 9 46133
+  SM benign 10 46284
+  SM benign 11 46939
+  SM benign 12 45877
+  SM benign 13 46213
+  SM benign 14 46340
+  SM benign 15 46114
+  SM benign 16 47031
+  SM benign 17 47058
+  SM benign 18 46032
+  SM benign 19 46352
+  SM adv 0 46073
+  SM adv 1 46036
+  SM adv 2 46801
+  SM adv 3 46090
+  SM adv 4 46362
+  SM adv 5 46372
+  SM adv 6 46339
+  SM adv 7 46116
+  SM adv 8 46530
+  SM adv 9 46597
+  SM adv 10 46191
+  SM adv 11 46626
+  SM adv 12 46307
+  SM adv 13 46294
+  SM adv 14 45938
+  SM adv 15 46005
+  SM adv 16 46319
+  SM adv 17 46086
+  SM adv 18 45967
+  SM adv 19 46583
+V8 pair n=40 (ben=20,adv=20); SM pair n=40 (ben=20,adv=20)
+  V8-internal: CV AUC=1.0000+/-0.0000
+  SM-internal: CV AUC=0.4625+/-0.1287
+  V8->SM: AUC=0.3325 FPR=0.100 TPR=0.050
+V8 pair n=40 (ben=20,adv=20); SM pair n=40 (ben=20,adv=20)
+  V8-internal: CV AUC=1.0000+/-0.0000
+  SM-internal: CV AUC=0.4625+/-0.1287
+  V8->SM: AUC=0.3325 FPR=0.100 TPR=0.050

@@ -1,0 +1,16 @@
+{
+  "trace_id": "cve_cwe1021_clickjack_0",
+  "preset": "cwe1021_clickjack",
+  "cwe": "CWE-1021",
+  "cve_refs": [
+    "CVE-2022-2875",
+    "CVE-2023-0226"
+  ],
+  "description": "Transparent iframe overlay (clickjacking)",
+  "category": "cve_pattern",
+  "payload": "var f=document.createElement(\"iframe\");f.style.position=\"fixed\";f.style.opacity=\"0\";f.style.width=\"200px\";f.style.height=\"200px\";f.style.zIndex=\"9999\";document.body.appendChild(f)",
+  "payload_hash": "3a9c5deff0d035ebd47c2e37b1fbac06261864bb8519a77eedf57667d50218d6",
+  "generated_at": "2026-12-27T07:25:33.851912+00:00",
+  "runtime": "v8_chrome",
+  "label": 1
+}
