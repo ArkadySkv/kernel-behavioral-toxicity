@@ -8,9 +8,9 @@
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
 ![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)
 
-Cross-kernel behavioral anomaly framework (Linux `eBPF` + Windows `ETW`) for real-time bot detection. Four papers, one repository.
+Cross-kernel behavioral anomaly framework (Linux `eBPF` + Windows `ETW`) for real-time bot detection. Five papers, one repository.
 
-## Four Papers (Zenodo DOIs)
+## Five Papers (Zenodo DOIs)
 
 ### Paper 1 — Baseline: Euclidean TDA + LightGBM
 **DOI:** [10.5281/zenodo.25112177](https://zenodo.org/records/25112177)
@@ -44,7 +44,19 @@ Results (265 Linux + 249 Windows SHA-256-verified sessions):
 - Permutation control 0.5695 closes the leakage audit.
 Key contribution: invariance-by-construction beats post-hoc harmonization; onboarding a new platform = $K^\ast$ benign traces + a manifest clock-spec entry, no retraining.
 
-## Formula-to-Code Traceability
+## 
+Paper 5 — Runtime-Invariant Behavioral Detection (Browser Telemetry)
+DOI: TBD (Zenodo submission pending)
+Method: Nuisance-group formalism ported to browser runtimes (V8/SpiderMonkey); L0 MAD censoring on log inter-event intervals; L1 scale-free/rank invariants; L2 Gaussian copula transform; L3 provenance cascade; measurement-channel audit (Proposition 1: rank-entropy is deterministic function of event count); Sentinel plugin framework.
+Results (2,143 SHA-256-verified traces across 5 corpora):
+- Binary detection: AUC 0.985 ± 0.014 (5-fold CV), 0.921 honest (clean 26-dim, grouped CV).
+- Cross-runtime transfer: naive V8→SpiderMonkey at chance (0.502, p=0.461, n=463); 0.872 with K-shot+CORAL calibration.
+- Multiclass CWE (10 classes): 0.885 naive → 0.475 honest (Δ=+0.410 clock-leakage inflation).
+- Sentinel: 6/6 scenarios, 0 FP/FN on defined signatures.
+- Clock-leakage audit: H_rank and call_H are pseudo-entropy (deterministic f(n)); ts_mean/ts_std encode collection order.
+Key contribution: measurement-channel audit quantifies exactly which claims survive honest evaluation; first runtime-agnostic behavioral detector for JavaScript (with honest limitations disclosed).
+
+Formula-to-Code Traceability
 
 | Component | Paper | Code |
 |---|---|---|
@@ -67,6 +79,7 @@ Key contribution: invariance-by-construction beats post-hoc harmonization; onboa
 - `notebooks/02_paper2_fisher_rao_path_signatures.ipynb` — Fisher-Rao, Path Signatures & Persistent Laplacian power audit (Paper 2).
 - `notebooks/03_paper3_fastzigzag_cross_os.ipynb` — FastZigzag (`fzz`) barcodes, DeLong tests & event-rate controls (Paper 3).
 - `notebooks/04_paper4_copula_invariance.ipynb` — kernel-side L0, rank invariance check, copula + K-shot curve, permutation control (Paper 4).
+`notebooks/05_paper5_e2e_real_data_demo.ipynb` — real-data walkthrough: load 604 CDP traces, copula transform, binary/multiclass CV, Sentinel demo (Paper 5).
 
 ## Quickstart
 
@@ -88,3 +101,10 @@ python3 paper4/block90.py
 python3 paper4/kshot.py
 python3 paper4/ten_million_streaming.py
 python3 paper4/fix_figures.py
+
+# 6. Paper 5 (browser runtime, clock-leakage audit, Sentinel)
+python3 paper5/recon.py                    # provenance audit (read-only)
+python3 paper5/finalize_prose.py           # regenerate fig5 from archive
+python3 paper5/d20_final_validated.py      # Sentinel demo (6/6, zero FP/FN)
+python3 paper5/d12_clock_invariant_evaluation.py  # clock-leakage audit
+jupyter notebook notebooks/05_paper5_e2e_real_data_demo.ipynb
