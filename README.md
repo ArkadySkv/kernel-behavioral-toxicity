@@ -1,10 +1,11 @@
+cat > README.md << 'MDEOF'
 # Kernel-Level Behavioral Microstructure & Neuro-Symbolic TDA
 
 [![Paper 1](https://img.shields.io/badge/Paper1-10.5281%2Fzenodo.25112177-blue)](https://zenodo.org/records/25112177)
 [![Paper 2](https://img.shields.io/badge/Paper2-10.5281%2Fzenodo.25177879-blue)](https://zenodo.org/records/25177879)
 [![Paper 3](https://img.shields.io/badge/Paper3-10.5281%2Fzenodo.25184426-blue)](https://zenodo.org/records/25184426)
 [![Paper 4](https://img.shields.io/badge/Paper4-10.5281%2Fzenodo.25665588-blue)](https://zenodo.org/records/25665588)
-[![Paper 5](https://img.shields.io/badge/Paper5-TBD-orange)](https://github.com/ArkadySkv/kernel-behavioral-toxicity)
+[![Paper 5](https://img.shields.io/badge/Paper5-10.5281%2Fzenodo.25665589-blue)](https://zenodo.org/records/25665589)
 [![License](https://img.shields.io/badge/License-MIT%20%2B%20CC--BY--4.0-blue.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![Rust 1.75+](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
@@ -46,15 +47,15 @@ Cross-kernel behavioral anomaly framework (Linux `eBPF` + Windows `ETW`) for rea
 **Key contribution:** invariance-by-construction beats post-hoc harmonization; onboarding a new platform = $K^\ast$ benign traces + a manifest clock-spec entry, no retraining.
 
 ### Paper 5 — Runtime-Invariant Behavioral Detection (Browser Telemetry)
-**DOI:** TBD (Zenodo submission pending)  
-**Method:** Nuisance-group formalism ported to browser runtimes (V8/SpiderMonkey); L0 MAD censoring on log inter-event intervals; L1 scale-free/rank invariants; L2 Gaussian copula transform; L3 provenance cascade; measurement-channel audit (Proposition 1: rank-entropy is deterministic function of event count); Sentinel plugin framework.  
+**DOI:** [10.5281/zenodo.25665589](https://zenodo.org/records/25665589)  
+**Method:** Nuisance-group formalism ported to browser runtimes (V8/SpiderMonkey); L0 MAD censoring on log inter-event intervals; L1 scale-free/rank invariants; L2 Gaussian copula transform; L3 provenance cascade; **measurement-channel audit** (Proposition 1: rank-entropy is deterministic function of event count); Sentinel plugin framework.  
 **Results** (2,143 SHA-256-verified traces across 5 corpora):
-- **Binary detection:** AUC 0.985 ± 0.014 (5-fold CV), 0.993 (grouped CV, all 30-dim), 0.921 (grouped CV, clean 26-dim after clock removal).
+- **Binary detection (honest):** AUC 0.993 (grouped CV, all 30-dim) → 0.921 (grouped CV, clean 26-dim after clock removal, Δ = −0.072).
 - **Cross-runtime transfer:** V8→SpiderMonkey AUC 0.830 (small corpus); 0.502 (chance, $p=0.461$, $n_{SM}=463$); 0.872 (with target-side $K$-shot + CORAL calibration).
-- **Clock-leakage audit:** multiclass macro-F1 collapses from 0.885 to 0.475 ($\Delta = +0.410$) after removing pseudo-entropy features ($H_{\mathrm{rank}}$, $call\_H$) and clock features ($ts\_mean$, $ts\_std$); binary AUC drops only 0.072 (0.993 → 0.921).
+- **Clock-leakage audit:** multiclass macro-F1 collapses from 0.885 to 0.475 ($\Delta = +0.410$) after removing pseudo-entropy features ($H_{\mathrm{rank}}$, $call\_H$) and clock features ($ts\_mean$, $ts\_std$); clock-only features alone reach AUC 0.999 — quantifying exactly which claims survive honest evaluation.
 - **Sentinel framework:** 6/6 validation scenarios, zero FP/FN on defined signatures (CWE-94, CWE-79, CWE-400, CWE-1321).
 - **Per-class F1** (clean 26-dim, variant-grouped CV): CWE-400: 0.902, CWE-79: 0.720, CWE-1321: 0.433, CWE-94: 0.233.  
-**Key contribution:** measurement-channel audit quantifies exactly which claims survive honest evaluation; first runtime-agnostic behavioral detector for JavaScript (with honest limitations disclosed).
+**Key contribution:** measurement-channel audit quantifies exactly which claims survive honest evaluation; first runtime-agnostic behavioral detector for JavaScript with honest limitations disclosed.
 
 ## Formula-to-Code Traceability
 
